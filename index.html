@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="OUTRAGE — Interactive tornado simulator and field guide. Explore the science, types, and safety of atmospheric vortices.">
+    <meta name="color-scheme" content="light dark">
+    <title>OUTRAGE — Tornado Documentation</title>
+
+    <!-- Set theme sebelum render untuk hindari flash -->
+    <script>
+        (function () {
+            const saved = localStorage.getItem('outrage-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const theme = saved || (prefersDark ? 'dark' : 'light');
+            document.documentElement.setAttribute('data-theme', theme);
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://images.unsplash.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<a href="#main" class="skip-link">Skip to content</a>
+
+<!-- ============================================================
+     HEADER
+     ============================================================ -->
+<header>
+    <div class="header-inner">
+        <a href="#" class="logo" aria-label="OUTRAGE home">OUTRAGE</a>
+
+        <nav id="mainNav" aria-label="Main navigation">
+            <a href="#simulator" data-nav>Simulator</a>
+            <a href="#about" data-nav>About</a>
+            <a href="#types" data-nav>Types</a>
+            <a href="#ef-scale" data-nav>EF Scale</a>
+            <a href="#formation" data-nav>Formation</a>
+            <a href="#safety" data-nav>Safety</a>
+        </nav>
+
+        <div class="header-actions">
+            <span class="issue">Vol. 01 — 2026</span>
+
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme (T)">
+                <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2V4M12 20V22M4 12H2M22 12H20M5.6 5.6L4.2 4.2M19.8 19.8L18.4 18.4M5.6 18.4L4.2 19.8M19.8 4.2L18.4 5.6"/>
+                </svg>
+                <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3A7 7 0 0 0 21 12.8Z"/>
+                </svg>
+            </button>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="scroll-progress" id="scrollProgress"></div>
+</header>
+
+<main id="main">
+
+    <!-- ============================================================
+         HERO
+         ============================================================ -->
+    <section class="hero">
+        <div class="hero-image">
+            <figure>
+                <img src="https://images.unsplash.com/photo-1527482797697-8795b05a13fe?w=1200&q=80&auto=format&fit=crop"
+                     alt="A supercell thunderstorm produces a tornado over rural Kansas"
+                     loading="eager"
+                     fetchpriority="high">
+                <figcaption>A supercell thunderstorm produces a tornado over rural Kansas. Photo: Unsplash.</figcaption>
+            </figure>
+        </div>
+
+        <div class="hero-text">
+            <div class="eyebrow">Atmospheric Documentation</div>
+            <h1>The Anatomy of a <em>Tornado</em></h1>
+            <p class="lede">A tornado is the most violent vortex in the atmosphere — a rotating column of air that can tear apart a town in minutes. This project combines an interactive particle simulation with a field guide to the science, types, and safety of these storms.</p>
+
+            <div class="hero-meta">
+                <span>Interactive Simulator</span>
+                <span>Field Guide</span>
+                <span>EF Scale Reference</span>
+            </div>
+
+            <div class="scroll-hint" aria-hidden="true">
+                <span>Scroll to explore</span>
+                <svg width="12" height="20" viewBox="0 0 12 20" fill="none">
+                    <path d="M6 0V18M6 18L1 13M6 18L11 13" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         01 — SIMULATOR
+         ============================================================ -->
+    <section id="simulator" class="section section-sim">
+        <div class="section-head">
+            <div class="section-number">01</div>
+            <div>
+                <h2>Interactive Simulation</h2>
+                <p class="section-desc">Adjust wind speed, vortex radius, intensity, debris count, and rain. The particle system responds in real time. Use the controls below the canvas to pause, reset, trigger lightning, or enable ambient sound.</p>
+            </div>
+        </div>
+
+        <div class="workspace">
+
+            <!-- Main: canvas + controls -->
+            <div class="sim-main">
+                <div class="canvas-frame" id="canvasFrame">
+                    <canvas id="simulation"></canvas>
+
+                    <!-- HUD overlay -->
+                    <div class="hud" id="hud">
+                        <span class="hud-item" id="fpsDisplay">60 FPS</span>
+                        <span class="hud-item hud-load" id="loadDisplay">
+                            <span class="hud-load-bar"><span class="hud-load-fill" id="loadFill"></span></span>
+                            <span id="loadText">50%</span>
+                        </span>
+                        <span class="hud-item" id="timerDisplay">00:00</span>
+                    </div>
+
+                    <button class="fullscreen-btn" id="fullscreenBtn" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path d="M2 6V2H6M10 2H14V6M14 10V14H10M6 14H2V10" stroke="currentColor" stroke-width="1.5"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="figure-caption">
+                    <span class="fig-label">Figure 1.</span>
+                    Particle-based vortex simulation. The funnel width scales with the radius parameter; debris orbits follow a simplified helical path. Parameter values are illustrative, not meteorological measurements.
+                </div>
+
+                <!-- Presets -->
+                <div class="presets">
+                    <span class="preset-label">Quick presets:</span>
+                    <button class="preset-btn" data-preset="ef1">EF1</button>
+                    <button class="preset-btn" data-preset="ef2">EF2</button>
+                    <button class="preset-btn" data-preset="ef3">EF3</button>
+                    <button class="preset-btn" data-preset="ef4">EF4</button>
+                    <button class="preset-btn" data-preset="ef5">EF5</button>
+                </div>
+
+                <!-- Primary controls -->
+                <div class="controls">
+                    <button class="primary" id="pauseBtn" aria-label="Pause simulation">Pause</button>
+                    <button id="resetBtn" aria-label="Reset simulation">Reset</button>
+                    <button id="lightningBtn" aria-label="Trigger lightning">Trigger Lightning</button>
+                    <button id="gustBtn" aria-label="Trigger wind gust" title="Gust (G)">Gust</button>
+                    <button id="soundBtn" aria-label="Toggle sound">Sound: Off</button>
+                </div>
+
+                <!-- Secondary controls -->
+                <div class="controls controls-secondary">
+                    <div class="speed-control">
+                        <span class="speed-label">Speed</span>
+                        <div class="speed-buttons" role="group" aria-label="Simulation speed">
+                            <button class="speed-btn" data-speed="0.25">¼×</button>
+                            <button class="speed-btn" data-speed="0.5">½×</button>
+                            <button class="speed-btn active" data-speed="1">1×</button>
+                            <button class="speed-btn" data-speed="2">2×</button>
+                        </div>
+                    </div>
+
+                    <button class="secondary-btn" id="screenshotBtn" aria-label="Save screenshot" title="Screenshot (P)">
+                        Screenshot
+                    </button>
+
+                    <button class="secondary-btn" id="autoEnvBtn" aria-label="Auto cycle environments">
+                        <span class="btn-dot"></span>
+                        Auto Environment: Off
+                    </button>
+
+                    <button class="secondary-btn" id="shakeBtn" aria-label="Toggle camera shake">
+                        Shake: On
+                    </button>
+
+                    <button class="secondary-btn" id="perfBtn" aria-label="Toggle performance mode">
+                        Perf Mode: Off
+                    </button>
+                </div>
+
+                <!-- Volume control -->
+                <div class="volume-control" id="volumeControl" hidden>
+                    <label for="volumeSlider">Volume</label>
+                    <input type="range" id="volumeSlider" min="0" max="100" value="50" aria-label="Sound volume">
+                    <span id="volumeValue">50%</span>
+                </div>
+            </div>
+
+            <!-- Sidebar: parameters + readings -->
+            <aside class="sim-side">
+
+                <!-- Parameters -->
+                <div class="side-block">
+                    <h3>Parameters</h3>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Wind Speed</span>
+                            <span id="windValue">180 km/h</span>
+                        </div>
+                        <input type="range" id="wind" min="50" max="500" value="180" aria-label="Wind speed">
+                    </div>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Wind Direction</span>
+                            <span id="directionValue">270°</span>
+                        </div>
+                        <input type="range" id="direction" min="0" max="360" value="270" aria-label="Wind direction">
+                    </div>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Vortex Radius</span>
+                            <span id="radiusValue">120 m</span>
+                        </div>
+                        <input type="range" id="radius" min="40" max="300" value="120" aria-label="Vortex radius">
+                    </div>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Intensity</span>
+                            <span id="intensityValue">70%</span>
+                        </div>
+                        <input type="range" id="intensity" min="10" max="100" value="70" aria-label="Intensity">
+                    </div>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Debris</span>
+                            <span id="debrisValue">500</span>
+                        </div>
+                        <input type="range" id="debris" min="100" max="1200" step="50" value="500" aria-label="Debris amount">
+                    </div>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Rain</span>
+                            <span id="rainValue">60%</span>
+                        </div>
+                        <input type="range" id="rain" min="0" max="100" value="60" aria-label="Rain intensity">
+                    </div>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Environment</span>
+                        </div>
+                        <select id="environment" aria-label="Storm environment">
+                            <option value="normal">Supercell</option>
+                            <option value="dark">Severe Storm</option>
+                            <option value="dust">Dry / Dust</option>
+                        </select>
+                    </div>
+
+                    <div class="reset-hint">Tip: double-click any slider to reset it.</div>
+                </div>
+
+                <!-- Readings -->
+                <div class="side-block">
+                    <h3>Readings</h3>
+                    <div class="readings">
+                        <div class="reading">
+                            <span class="reading-label">Wind</span>
+                            <span class="reading-value"><span id="metricWind">180</span> km/h</span>
+                            <div class="reading-bar"><div class="reading-bar-fill" id="windBar"></div></div>
+                        </div>
+
+                        <div class="reading">
+                            <span class="reading-label">Pressure</span>
+                            <span class="reading-value"><span id="pressure">920</span> hPa</span>
+                        </div>
+
+                        <div class="reading">
+                            <span class="reading-label">Particles</span>
+                            <span class="reading-value" id="metricParticles">500</span>
+                        </div>
+
+                        <div class="reading">
+                            <span class="reading-label">Intensity</span>
+                            <span class="reading-value"><span id="metricIntensity">70</span>%</span>
+                            <div class="reading-bar"><div class="reading-bar-fill" id="intensityBar"></div></div>
+                        </div>
+
+                        <div class="reading reading-ef">
+                            <span class="reading-label">EF Rating</span>
+                            <span class="reading-value ef-value" id="canvasEF">EF2</span>
+                        </div>
+
+                        <div class="reading">
+                            <span class="reading-label">Status</span>
+                            <span class="reading-value" id="canvasState">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         02 — ABOUT
+         ============================================================ -->
+    <section id="about" class="section">
+        <div class="section-head">
+            <div class="section-number">02</div>
+            <div>
+                <h2>What Is a Tornado?</h2>
+                <p class="section-desc">A violently rotating column of air extending from a thunderstorm to the ground. Most are short-lived; the strongest can exceed 300 km/h and level entire neighborhoods.</p>
+            </div>
+        </div>
+
+        <div class="editorial-grid">
+            <div class="editorial-image">
+                <figure>
+                    <img src="https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28?w=900&q=80&auto=format&fit=crop"
+                         alt="A mesocyclone lowering from a supercell thunderstorm"
+                         loading="lazy">
+                    <figcaption>A mesocyclone begins to lower from a supercell. Photo: Unsplash.</figcaption>
+                </figure>
+            </div>
+
+            <div class="editorial-text">
+                <p class="drop-cap">A tornado is a narrow, violently rotating column of air that extends from the base of a thunderstorm to the ground. The visible funnel is condensation — the actual vortex includes the invisible wind field around it.</p>
+
+                <p>Most tornadoes form from supercell thunderstorms, which contain a rotating updraft called a mesocyclone. They require warm, moist air near the surface and wind shear aloft.</p>
+
+                <blockquote class="pull-quote">
+                    "A tornado is not a random event. It is the result of a specific sequence of atmospheric conditions."
+                </blockquote>
+
+                <p>Typical tornadoes are about 75 meters wide and travel a few kilometers before dissipating. Large ones can exceed 1.6 kilometers in width and last more than an hour, leaving damage paths dozens of kilometers long.</p>
+
+                <p class="reference">See also: <a href="#formation">Formation process</a> · <a href="#ef-scale">EF Scale ratings</a></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         03 — TYPES
+         ============================================================ -->
+    <section id="types" class="section">
+        <div class="section-head">
+            <div class="section-number">03</div>
+            <div>
+                <h2>Types of Tornadoes</h2>
+                <p class="section-desc">Not all tornadoes are the same. Meteorologists classify them by formation mechanism, shape, and environment.</p>
+            </div>
+        </div>
+
+        <!-- Featured type -->
+        <div class="feature-type">
+            <div class="feature-type-image">
+                <figure>
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTa3_iyq5JI-GMW5EF-4_IvT-FcpzTvF-_bcEXIgIK-rfxhxKB2XgCB70Y&s=10"
+                         alt="A classic supercell tornado with a well-defined condensation funnel"
+                         loading="lazy">
+                    <figcaption>A classic supercell tornado with a well-defined condensation funnel. Photo: Unsplash.</figcaption>
+                </figure>
+            </div>
+
+            <div class="feature-type-text">
+                <div class="type-eyebrow">Most Common — Most Dangerous</div>
+                <h3>Supercell Tornado</h3>
+                <p>The most common and dangerous type. Forms from a rotating supercell thunderstorm with a mesocyclone. Supercell tornadoes can last for hours and produce EF4–EF5 damage. The vast majority of violent tornadoes in the United States come from supercells.</p>
+
+                <div class="type-stats">
+                    <div><span>Duration</span><strong>30 min – 2 hr</strong></div>
+                    <div><span>Typical EF</span><strong>EF2 – EF5</strong></div>
+                    <div><span>Frequency</span><strong>Common</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filter -->
+        <div class="filter-tabs" role="tablist">
+            <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
+            <button class="filter-btn" data-filter="supercell" role="tab" aria-selected="false">Supercell</button>
+            <button class="filter-btn" data-filter="non-supercell" role="tab" aria-selected="false">Non-Supercell</button>
+            <button class="filter-btn" data-filter="seasonal" role="tab" aria-selected="false">Seasonal</button>
+        </div>
+
+        <!-- Grid -->
+        <div class="types-grid">
+
+            <article class="type-card" data-category="supercell">
+                <div class="type-thumb">
+                    <img src="https://thestore.com.au/cdn/shop/files/Wedge-tornado.jpg?v=1700090250" alt="Wedge tornado" loading="lazy">
+                </div>
+                <div class="type-body">
+                    <span class="type-tag">Supercell</span>
+                    <h3>Wedge Tornado</h3>
+                    <p>A supercell tornado that appears wider than it is tall. Often associated with the strongest tornadoes; the funnel can exceed 1.6 km in width.</p>
+                    <div class="type-meta">EF3–EF5 · Uncommon</div>
+                </div>
+            </article>
+
+            <article class="type-card" data-category="supercell">
+                <div class="type-thumb">
+                    <img src="https://img.ksl.com/slc/3088/308847/30884738.jpg" alt="Rope tornado" loading="lazy">
+                </div>
+                <div class="type-body">
+                    <span class="type-tag">Supercell</span>
+                    <h3>Rope Tornado</h3>
+                    <p>A thin, rope-like tornado. Often the decaying stage of a larger tornado, but can also form as a slender vortex. Common in the dissipation phase.</p>
+                    <div class="type-meta">EF0–EF2 · Common</div>
+                </div>
+            </article>
+
+            <article class="type-card" data-category="supercell">
+                <div class="type-thumb">
+                    <img src="https://images.unsplash.com/photo-1534088568595-a066f410bcda?w=400&q=70&auto=format&fit=crop" alt="Multi-vortex tornado" loading="lazy">
+                </div>
+                <div class="type-body">
+                    <span class="type-tag">Supercell</span>
+                    <h3>Multi-Vortex Tornado</h3>
+                    <p>A single tornado containing multiple smaller vortices orbiting a common center. Sub-vortices can cause localized extreme damage.</p>
+                    <div class="type-meta">EF3–EF5 · Uncommon</div>
+                </div>
+            </article>
+
+            <article class="type-card" data-category="non-supercell">
+                <div class="type-thumb">
+                    <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7drc0RzxjoTBJEA-ZtS66CNeHwiVE0kyiD8VraIxAt6DLuohHdHDckR4g&s=10" alt="Landspout" loading="lazy">
+                </div>
+                <div class="type-body">
+                    <span class="type-tag">Non-Supercell</span>
+                    <h3>Landspout</h3>
+                    <p>A tornado that forms from a non-supercell thunderstorm. Similar to a waterspout but over land. Usually weaker and short-lived.</p>
+                    <div class="type-meta">EF0–EF1 · Uncommon</div>
+                </div>
+            </article>
+
+            <article class="type-card" data-category="non-supercell">
+                <div class="type-thumb">
+                    <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Waterspout_near_Cap_de_Formentor%2C_Mallorca_2006-09-25.jpg/960px-Waterspout_near_Cap_de_Formentor%2C_Mallorca_2006-09-25.jpg?utm_source=en.wiktionary.org&utm_campaign=index&utm_content=thumbnail" alt="Waterspout" loading="lazy">
+                </div>
+                <div class="type-body">
+                    <span class="type-tag">Non-Supercell</span>
+                    <h3>Waterspout</h3>
+                    <p>A tornado that forms over water. Common in tropical regions. Most are weak but can pose hazards to boats and coastal areas.</p>
+                    <div class="type-meta">EF0–EF1 · Common</div>
+                </div>
+            </article>
+
+            <article class="type-card" data-category="non-supercell">
+                <div class="type-thumb">
+                    <img src="https://images.unsplash.com/photo-1682687982501-1e58ab814714?w=400&q=70&auto=format&fit=crop" alt="Dust devil" loading="lazy">
+                </div>
+                <div class="type-body">
+                    <span class="type-tag">Non-Supercell</span>
+                    <h3>Dust Devil</h3>
+                    <p>A small, rotating column of air that forms over dry, hot ground. Not associated with thunderstorms. Usually harmless but can reach 100 km/h.</p>
+                    <div class="type-meta">EF0 · Very Common</div>
+                </div>
+            </article>
+
+            <article class="type-card" data-category="non-supercell">
+                <div class="type-thumb">
+                    <img src="https://images.unsplash.com/photo-1561553590-267fc716698a?w=400&q=70&auto=format&fit=crop" alt="Gustnado" loading="lazy">
+                </div>
+                <div class="type-body">
+                    <span class="type-tag">Non-Supercell</span>
+                    <h3>Gustnado</h3>
+                    <p>A weak, short-lived vortex that forms along a gust front. Often confused with a true tornado. Usually EF0 and harmless.</p>
+                    <div class="type-meta">EF0 · Common</div>
+                </div>
+            </article>
+
+            <article class="type-card" data-category="seasonal">
+                <div class="type-thumb">
+                    <img src="https://images.unsplash.com/photo-1500673922987-e212871fec22?w=400&q=70&auto=format&fit=crop" alt="Night tornado" loading="lazy">
+                </div>
+                <div class="type-body">
+                    <span class="type-tag">Seasonal</span>
+                    <h3>Night Tornado</h3>
+                    <p>A tornado that occurs at night. Particularly dangerous because people are asleep and cannot see the warning signs. Common in the US South.</p>
+                    <div class="type-meta">Variable · Common</div>
+                </div>
+            </article>
+
+            <article class="type-card" data-category="seasonal">
+                <div class="type-thumb">
+                    <img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?w=400&q=70&auto=format&fit=crop" alt="Cold-air tornado" loading="lazy">
+                </div>
+                <div class="type-body">
+                    <span class="type-tag">Seasonal</span>
+                    <h3>Cold-Air Tornado</h3>
+                    <p>A tornado that forms in a cold air mass, often associated with winter storms. Less common and usually weaker than warm-season tornadoes.</p>
+                    <div class="type-meta">EF0–EF1 · Uncommon</div>
+                </div>
+            </article>
+
+        </div>
+    </section>
+
+    <!-- ============================================================
+         04 — EF SCALE
+         ============================================================ -->
+    <section id="ef-scale" class="section">
+        <div class="section-head">
+            <div class="section-number">04</div>
+            <div>
+                <h2>Enhanced Fujita Scale</h2>
+                <p class="section-desc">The EF Scale rates tornado intensity based on estimated wind speeds and damage. It replaced the original Fujita Scale in 2007.</p>
+            </div>
+        </div>
+
+        <div class="ef-table">
+            <div class="ef-row" data-ef="0">
+                <div class="ef-rating ef-0">EF0</div>
+                <div class="ef-wind">105–137 km/h</div>
+                <div class="ef-damage">Light damage — branches broken, signs damaged, shallow-rooted trees pushed over.</div>
+                <div class="ef-bar"><div class="ef-bar-fill" style="--w: 21%"></div></div>
+            </div>
+
+            <div class="ef-row" data-ef="1">
+                <div class="ef-rating ef-1">EF1</div>
+                <div class="ef-wind">138–177 km/h</div>
+                <div class="ef-damage">Moderate damage — roofs stripped, mobile homes overturned, doors and windows broken.</div>
+                <div class="ef-bar"><div class="ef-bar-fill" style="--w: 35%"></div></div>
+            </div>
+
+            <div class="ef-row" data-ef="2">
+                <div class="ef-rating ef-2">EF2</div>
+                <div class="ef-wind">178–217 km/h</div>
+                <div class="ef-damage">Considerable damage — roofs torn off frame houses, large trees uprooted, cars lifted.</div>
+                <div class="ef-bar"><div class="ef-bar-fill" style="--w: 43%"></div></div>
+            </div>
+
+            <div class="ef-row" data-ef="3">
+                <div class="ef-rating ef-3">EF3</div>
+                <div class="ef-wind">218–266 km/h</div>
+                <div class="ef-damage">Severe damage — entire stories of well-built houses destroyed, trains overturned.</div>
+                <div class="ef-bar"><div class="ef-bar-fill" style="--w: 53%"></div></div>
+            </div>
+
+            <div class="ef-row" data-ef="4">
+                <div class="ef-rating ef-4">EF4</div>
+                <div class="ef-wind">267–322 km/h</div>
+                <div class="ef-damage">Devastating damage — well-built houses leveled, cars thrown, large objects become missiles.</div>
+                <div class="ef-bar"><div class="ef-bar-fill" style="--w: 64%"></div></div>
+            </div>
+
+            <div class="ef-row" data-ef="5">
+                <div class="ef-rating ef-5">EF5</div>
+                <div class="ef-wind">&gt; 322 km/h</div>
+                <div class="ef-damage">Incredible damage — reinforced structures swept away, steel-reinforced buildings destroyed.</div>
+                <div class="ef-bar"><div class="ef-bar-fill" style="--w: 100%"></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         05 — FORMATION
+         ============================================================ -->
+    <section id="formation" class="section">
+        <div class="section-head">
+            <div class="section-number">05</div>
+            <div>
+                <h2>How Tornadoes Form</h2>
+                <p class="section-desc">A tornado is the result of a specific sequence of atmospheric conditions. Here is the simplified lifecycle.</p>
+            </div>
+        </div>
+
+        <div class="formation-layout">
+            <div class="formation-image">
+                <figure>
+                    <img src="https://images.unsplash.com/photo-1500674425229-f692875b0ab7?w=900&q=80&auto=format&fit=crop"
+                         alt="A developing thunderstorm over the Great Plains"
+                         loading="lazy">
+                    <figcaption>A developing thunderstorm over the Great Plains. Photo: Unsplash.</figcaption>
+                </figure>
+            </div>
+
+            <ol class="timeline">
+                <li>
+                    <span class="timeline-num">01</span>
+                    <div>
+                        <h3>Wind Shear Creates Rotation</h3>
+                        <p>Warm, moist air near the ground and cool, dry air aloft create wind shear. This horizontal rotation is the seed of a tornado.</p>
+                    </div>
+                </li>
+
+                <li>
+                    <span class="timeline-num">02</span>
+                    <div>
+                        <h3>Updraft Tilts the Rotation</h3>
+                        <p>A strong updraft in a thunderstorm lifts the horizontally rotating air, tilting it into a vertical vortex called a mesocyclone.</p>
+                    </div>
+                </li>
+
+                <li>
+                    <span class="timeline-num">03</span>
+                    <div>
+                        <h3>Mesocyclone Strengthens</h3>
+                        <p>The mesocyclone intensifies as the storm matures. A downdraft wraps around the rotation, focusing it into a tighter vortex.</p>
+                    </div>
+                </li>
+
+                <li>
+                    <span class="timeline-num">04</span>
+                    <div>
+                        <h3>Funnel Descends</h3>
+                        <p>A visible condensation funnel descends from the cloud base. When it reaches the ground, it becomes an official tornado.</p>
+                    </div>
+                </li>
+
+                <li>
+                    <span class="timeline-num">05</span>
+                    <div>
+                        <h3>Mature &amp; Dissipate</h3>
+                        <p>The tornado reaches peak intensity, then weakens as the storm's updraft collapses. The funnel may rope out before dissipating.</p>
+                    </div>
+                </li>
+            </ol>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         06 — SAFETY
+         ============================================================ -->
+    <section id="safety" class="section">
+        <div class="section-head">
+            <div class="section-number">06</div>
+            <div>
+                <h2>Tornado Safety</h2>
+                <p class="section-desc">Knowing what to do can save your life. These are the essential guidelines recommended by meteorological agencies.</p>
+            </div>
+        </div>
+
+        <div class="safety-list">
+            <div class="safety-item">
+                <div class="safety-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M3 12L12 3L21 12V21H3V12Z"/>
+                        <path d="M9 21V14H15V21"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="safety-num">01</div>
+                    <h3>Seek Shelter</h3>
+                    <p>Go to a basement or storm shelter. If unavailable, go to an interior room on the lowest floor, away from windows.</p>
+                </div>
+            </div>
+
+            <div class="safety-item">
+                <div class="safety-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path d="M12 7V12L15 15"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="safety-num">02</div>
+                    <h3>Stay Informed</h3>
+                    <p>Monitor weather alerts via NOAA radio, local news, or weather apps. Have a backup power source for your phone.</p>
+                </div>
+            </div>
+
+            <div class="safety-item">
+                <div class="safety-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 3C8 7 6 10 6 14C6 17.3 8.7 20 12 20C15.3 20 18 17.3 18 14C18 10 16 7 12 3Z"/>
+                        <path d="M9 14C9 12 10 11 12 11C14 11 15 12 15 14"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="safety-num">03</div>
+                    <h3>Protect Your Head</h3>
+                    <p>Cover your head and neck with your arms, a helmet, or a blanket. Most tornado deaths are caused by head injuries.</p>
+                </div>
+            </div>
+
+            <div class="safety-item">
+                <div class="safety-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M5 16H19L21 18H3L5 16Z"/>
+                        <circle cx="7" cy="18" r="2"/>
+                        <circle cx="17" cy="18" r="2"/>
+                        <path d="M5 16L6 10H18L19 16"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="safety-num">04</div>
+                    <h3>Don't Outrun It</h3>
+                    <p>Never try to outrun a tornado in a vehicle. If caught, leave the car and lie flat in a ditch or low-lying area.</p>
+                </div>
+            </div>
+
+            <div class="safety-item">
+                <div class="safety-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <rect x="4" y="4" width="16" height="16" rx="2"/>
+                        <path d="M8 9H16M8 13H16M8 17H13"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="safety-num">05</div>
+                    <h3>Have a Plan</h3>
+                    <p>Know your shelter location in advance. Practice tornado drills with your family. Keep an emergency kit ready.</p>
+                </div>
+            </div>
+
+            <div class="safety-item">
+                <div class="safety-icon">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <path d="M12 3L20 7V13C20 17.5 16.5 21 12 22C7.5 21 4 17.5 4 13V7L12 3Z"/>
+                        <path d="M9 12L11 14L15 10"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="safety-num">06</div>
+                    <h3>Heed Warnings</h3>
+                    <p>A tornado warning means a tornado has been sighted or indicated by radar. Take immediate action — don't wait to see it.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         SCIENTIFIC NOTE
+         ============================================================ -->
+    <div class="scientific-note">
+        <div class="note-label">Scientific Note</div>
+        <p>This project is a visual particle-based vortex simulation paired with educational documentation. The simulator does not solve the Navier-Stokes equations or reproduce real atmospheric dynamics. Parameter values are illustrative, not actual tornado measurements. The documentation content is simplified for educational purposes and is not a substitute for professional meteorological advice.</p>
+    </div>
+</main>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer>
+    <div class="footer-grid">
+        <div>
+            <div class="footer-logo">OUTRAGE</div>
+            <p class="footer-desc">Atmospheric Visualization &amp; Documentation Project. Built for educational purposes — not for operational meteorology.</p>
+        </div>
+
+        <div>
+            <h4>Content</h4>
+            <a href="#simulator">Simulator</a>
+            <a href="#about">About</a>
+            <a href="#types">Types</a>
+            <a href="#ef-scale">EF Scale</a>
+        </div>
+
+        <div>
+            <h4>Reference</h4>
+            <a href="#formation">Formation</a>
+            <a href="#safety">Safety</a>
+            <a href="#simulator">Figure 1</a>
+        </div>
+
+        <div>
+            <h4>Credits</h4>
+            <p class="footer-credit">Photography: Unsplash<br>Data: NOAA / NWS (illustrative)</p>
+        </div>
+    </div>
+
+    <div class="footer-bottom">
+        <span>© 2026 OUTRAGE</span>
+        <span>Vol. 01</span>
+        <a href="#" class="back-to-top">Back to top ↑</a>
+    </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
