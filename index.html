@@ -26,9 +26,7 @@
 
 <a href="#main" class="skip-link">Skip to content</a>
 
-<!-- ============================================================
-     HEADER
-     ============================================================ -->
+<!-- HEADER -->
 <header>
     <div class="header-inner">
         <a href="#" class="logo" aria-label="OUTRAGE home">OUTRAGE</a>
@@ -68,9 +66,7 @@
 
 <main id="main">
 
-    <!-- ============================================================
-         HERO
-         ============================================================ -->
+    <!-- HERO -->
     <section class="hero">
         <div class="hero-image">
             <figure>
@@ -102,9 +98,7 @@
         </div>
     </section>
 
-    <!-- ============================================================
-         01 — SIMULATOR
-         ============================================================ -->
+    <!-- 01 — SIMULATOR -->
     <section id="simulator" class="section section-sim">
         <div class="section-head">
             <div class="section-number">01</div>
@@ -199,246 +193,192 @@
                     <span id="volumeValue">50%</span>
                 </div>
 
-                <!-- ============================================================
-                     ADVANCED CONTROLS
-                     ============================================================ -->
-                <div class="advanced-controls">
+                <!-- Advanced controls (collapsible di mobile) -->
+                <button class="advanced-toggle" id="advancedToggle" type="button">
+                    Advanced Controls
+                </button>
 
-                    <!-- Formation & dissipation -->
+                <div class="advanced-controls" id="advancedControls">
                     <div class="adv-group">
                         <span class="adv-label">Animation</span>
-                        <button class="adv-btn" id="formBtn" title="Form tornado from cloud">
-                            🌪️ Form
-                        </button>
-                        <button class="adv-btn" id="dissipateBtn" title="Dissipate tornado">
-                            💨 Dissipate
-                        </button>
+                        <button class="adv-btn" id="formBtn" title="Form tornado from cloud">🌪️ Form</button>
+                        <button class="adv-btn" id="dissipateBtn" title="Dissipate tornado">💨 Dissipate</button>
                     </div>
 
-                    <!-- Multi-vortex & dual -->
                     <div class="adv-group">
                         <span class="adv-label">Vortex</span>
-                        <button class="adv-btn" id="multiVortexBtn" title="Toggle multi-vortex">
-                            Multi-Vortex: Off
-                        </button>
-                        <button class="adv-btn" id="dualBtn" title="Toggle dual tornado">
-                            Dual Tornado: Off
-                        </button>
+                        <button class="adv-btn" id="multiVortexBtn" title="Toggle multi-vortex">Multi-Vortex: Off</button>
+                        <button class="adv-btn" id="dualBtn" title="Toggle dual tornado">Dual Tornado: Off</button>
                     </div>
 
-                    <!-- Time of day -->
                     <div class="adv-group adv-group-wide">
                         <span class="adv-label">Time of Day</span>
                         <input type="range" id="timeOfDay" min="0" max="24" value="12" step="0.5" aria-label="Time of day">
                         <span class="adv-value" id="timeOfDayValue">12:00</span>
                     </div>
 
-                    <!-- Tornado position -->
                     <div class="adv-group adv-group-wide">
                         <span class="adv-label">Tornado Position</span>
                         <input type="range" id="tornadoPos" min="20" max="80" value="50" aria-label="Tornado position">
                         <span class="adv-value" id="tornadoPosValue">50%</span>
                     </div>
 
-                    <!-- Camera zoom -->
                     <div class="adv-group adv-group-wide">
                         <span class="adv-label">Zoom</span>
                         <input type="range" id="zoom" min="0.7" max="1.8" value="1" step="0.05" aria-label="Zoom">
                         <span class="adv-value" id="zoomValue">1.0×</span>
                     </div>
 
-                    <!-- Preset save/load -->
                     <div class="adv-group">
                         <span class="adv-label">Preset</span>
-                        <button class="adv-btn" id="savePresetBtn" title="Save current parameters">
-                            💾 Save
-                        </button>
-                        <button class="adv-btn" id="loadPresetBtn" title="Load saved parameters">
-                            📂 Load
-                        </button>
+                        <button class="adv-btn" id="savePresetBtn" title="Save current parameters">💾 Save</button>
+                        <button class="adv-btn" id="loadPresetBtn" title="Load saved parameters">📂 Load</button>
                     </div>
 
-                    <!-- Help & record -->
                     <div class="adv-group">
-                        <button class="adv-btn" id="helpBtn" title="Show keyboard shortcuts">
-                            ❓ Help
-                        </button>
-                        <button class="adv-btn" id="recordBtn" title="Record 5s and replay">
-                            ⏺ Record
-                        </button>
+                        <button class="adv-btn" id="helpBtn" title="Show keyboard shortcuts">❓ Help</button>
+                        <button class="adv-btn" id="recordBtn" title="Record 5s and replay">⏺ Record</button>
                     </div>
+                </div>
+            </div>
 
+            <!-- Sidebar -->
+            <aside class="sim-side">
+                <!-- Mobile Tab Switcher (normal flow — tidak sticky menimpa) -->
+                <div class="mobile-tabs" id="mobileTabs" role="tablist">
+                    <button class="mobile-tab active" data-tab="params" role="tab" aria-selected="true">Parameters</button>
+                    <button class="mobile-tab" data-tab="readings" role="tab" aria-selected="false">Readings</button>
                 </div>
 
-                <!-- Toast notification -->
-                <div class="toast" id="toast"></div>
+                <!-- Mini HUD mobile -->
+                <div class="mobile-hud">
+                    <div class="mhud-item">
+                        <span class="mhud-label">Wind</span>
+                        <span class="mhud-value"><span id="mhudWind">180</span> km/h</span>
+                    </div>
+                    <div class="mhud-item">
+                        <span class="mhud-label">EF</span>
+                        <span class="mhud-value ef-value" id="mhudEF">EF2</span>
+                    </div>
+                    <div class="mhud-item">
+                        <span class="mhud-label">Intensity</span>
+                        <span class="mhud-value"><span id="mhudIntensity">70</span>%</span>
+                    </div>
+                </div>
 
-                <!-- Help overlay -->
-                <div class="help-overlay" id="helpOverlay" hidden>
-                    <div class="help-modal">
-                        <button class="help-close" id="helpClose">✕</button>
-                        <h3>Keyboard Shortcuts</h3>
-                        <div class="help-grid">
-                            <div><kbd>Space</kbd> Pause / Resume</div>
-                            <div><kbd>R</kbd> Reset</div>
-                            <div><kbd>L</kbd> Lightning</div>
-                            <div><kbd>G</kbd> Gust</div>
-                            <div><kbd>S</kbd> Sound</div>
-                            <div><kbd>F</kbd> Fullscreen</div>
-                            <div><kbd>P</kbd> Screenshot</div>
-                            <div><kbd>T</kbd> Theme</div>
-                            <div><kbd>M</kbd> Multi-vortex</div>
-                            <div><kbd>D</kbd> Dual tornado</div>
-                            <div><kbd>1-5</kbd> EF Presets</div>
-                            <div><kbd>?</kbd> This help</div>
+                <!-- Parameters -->
+                <div class="side-block tab-panel active" data-panel="params">
+                    <h3>Parameters</h3>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Wind Speed</span>
+                            <span id="windValue">180 km/h</span>
                         </div>
-                        <h3 style="margin-top:20px">Tips</h3>
-                        <ul class="help-tips">
-                            <li>Double-click slider untuk reset ke default</li>
-                            <li>Tap canvas untuk pause (mobile)</li>
-                            <li>Scroll wheel di canvas untuk zoom</li>
-                            <li>Drag canvas untuk geser tornado</li>
-                        </ul>
+                        <input type="range" id="wind" min="50" max="500" value="180" aria-label="Wind speed">
+                    </div>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Wind Direction</span>
+                            <span id="directionValue">270°</span>
+                        </div>
+                        <input type="range" id="direction" min="0" max="360" value="270" aria-label="Wind direction">
+                    </div>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Vortex Radius</span>
+                            <span id="radiusValue">120 m</span>
+                        </div>
+                        <input type="range" id="radius" min="40" max="300" value="120" aria-label="Vortex radius">
+                    </div>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Intensity</span>
+                            <span id="intensityValue">70%</span>
+                        </div>
+                        <input type="range" id="intensity" min="10" max="100" value="70" aria-label="Intensity">
+                    </div>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Debris</span>
+                            <span id="debrisValue">500</span>
+                        </div>
+                        <input type="range" id="debris" min="100" max="1200" step="50" value="500" aria-label="Debris amount">
+                    </div>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Rain</span>
+                            <span id="rainValue">60%</span>
+                        </div>
+                        <input type="range" id="rain" min="0" max="100" value="60" aria-label="Rain intensity">
+                    </div>
+
+                    <div class="control">
+                        <div class="control-title">
+                            <span>Environment</span>
+                        </div>
+                        <select id="environment" aria-label="Storm environment">
+                            <option value="normal">Supercell Storm</option>
+                            <option value="dark">Severe Storm</option>
+                            <option value="dust">Dry / Dust Environment</option>
+                        </select>
+                    </div>
+
+                    <div class="reset-hint">Tip: double-click any slider to reset it.</div>
+                </div>
+
+                <!-- Readings -->
+                <div class="side-block tab-panel" data-panel="readings">
+                    <h3>Readings</h3>
+                    <div class="readings">
+                        <div class="reading">
+                            <span class="reading-label">Wind</span>
+                            <span class="reading-value"><span id="metricWind">180</span> km/h</span>
+                            <div class="reading-bar"><div class="reading-bar-fill" id="windBar"></div></div>
+                        </div>
+
+                        <div class="reading">
+                            <span class="reading-label">Pressure</span>
+                            <span class="reading-value"><span id="pressure">920</span> hPa</span>
+                        </div>
+
+                        <div class="reading">
+                            <span class="reading-label">Particles</span>
+                            <span class="reading-value" id="metricParticles">500</span>
+                        </div>
+
+                        <div class="reading">
+                            <span class="reading-label">Intensity</span>
+                            <span class="reading-value"><span id="metricIntensity">70</span>%</span>
+                            <div class="reading-bar"><div class="reading-bar-fill" id="intensityBar"></div></div>
+                        </div>
+
+                        <div class="reading reading-ef">
+                            <span class="reading-label">EF Rating</span>
+                            <span class="reading-value ef-value" id="canvasEF">EF2</span>
+                        </div>
+
+                        <div class="reading">
+                            <span class="reading-label">Status</span>
+                            <span class="reading-value" id="canvasState">Active</span>
+                        </div>
+
+                        <div class="reading">
+                            <span class="reading-label">Storm Type</span>
+                            <span class="reading-value" id="canvasStormType">Supercell</span>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <!-- Sidebar: parameters + readings -->
-<!-- Sidebar: parameters + readings -->
-<aside class="sim-side">
-
-    <!-- Mobile tab switcher (hidden di desktop) -->
-    <div class="mobile-tabs" id="mobileTabs">
-        <button class="mobile-tab active" data-tab="params">Parameters</button>
-        <button class="mobile-tab" data-tab="readings">Readings</button>
-    </div>
-
-    <!-- Mini HUD — selalu kelihatan di mobile -->
-    <div class="mobile-hud">
-        <div class="mhud-item">
-            <span class="mhud-label">Wind</span>
-            <span class="mhud-value"><span id="mhudWind">180</span> km/h</span>
-        </div>
-        <div class="mhud-item">
-            <span class="mhud-label">EF</span>
-            <span class="mhud-value ef-value" id="mhudEF">EF2</span>
-        </div>
-        <div class="mhud-item">
-            <span class="mhud-label">Intensity</span>
-            <span class="mhud-value"><span id="mhudIntensity">70</span>%</span>
-        </div>
-    </div>
-
-    <!-- Parameters -->
-    <div class="side-block tab-panel active" data-panel="params">
-        <h3>Parameters</h3>
-
-        <div class="control">
-            <div class="control-title">
-                <span>Wind Speed</span>
-                <span id="windValue">180 km/h</span>
-            </div>
-            <input type="range" id="wind" min="50" max="500" value="180" aria-label="Wind speed">
-        </div>
-
-        <div class="control">
-            <div class="control-title">
-                <span>Wind Direction</span>
-                <span id="directionValue">270°</span>
-            </div>
-            <input type="range" id="direction" min="0" max="360" value="270" aria-label="Wind direction">
-        </div>
-
-        <div class="control">
-            <div class="control-title">
-                <span>Vortex Radius</span>
-                <span id="radiusValue">120 m</span>
-            </div>
-            <input type="range" id="radius" min="40" max="300" value="120" aria-label="Vortex radius">
-        </div>
-
-        <div class="control">
-            <div class="control-title">
-                <span>Intensity</span>
-                <span id="intensityValue">70%</span>
-            </div>
-            <input type="range" id="intensity" min="10" max="100" value="70" aria-label="Intensity">
-        </div>
-
-        <div class="control">
-            <div class="control-title">
-                <span>Debris</span>
-                <span id="debrisValue">500</span>
-            </div>
-            <input type="range" id="debris" min="100" max="1200" step="50" value="500" aria-label="Debris amount">
-        </div>
-
-        <div class="control">
-            <div class="control-title">
-                <span>Rain</span>
-                <span id="rainValue">60%</span>
-            </div>
-            <input type="range" id="rain" min="0" max="100" value="60" aria-label="Rain intensity">
-        </div>
-
-        <div class="control">
-            <div class="control-title">
-                <span>Environment</span>
-            </div>
-            <select id="environment" aria-label="Storm environment">
-                <option value="normal">Supercell</option>
-                <option value="dark">Severe Storm</option>
-                <option value="dust">Dry / Dust</option>
-            </select>
-        </div>
-
-        <div class="reset-hint">Tip: double-click any slider to reset it.</div>
-    </div>
-
-    <!-- Readings -->
-    <div class="side-block tab-panel" data-panel="readings">
-        <h3>Readings</h3>
-        <div class="readings">
-            <div class="reading">
-                <span class="reading-label">Wind</span>
-                <span class="reading-value"><span id="metricWind">180</span> km/h</span>
-                <div class="reading-bar"><div class="reading-bar-fill" id="windBar"></div></div>
-            </div>
-
-            <div class="reading">
-                <span class="reading-label">Pressure</span>
-                <span class="reading-value"><span id="pressure">920</span> hPa</span>
-            </div>
-
-            <div class="reading">
-                <span class="reading-label">Particles</span>
-                <span class="reading-value" id="metricParticles">500</span>
-            </div>
-
-            <div class="reading">
-                <span class="reading-label">Intensity</span>
-                <span class="reading-value"><span id="metricIntensity">70</span>%</span>
-                <div class="reading-bar"><div class="reading-bar-fill" id="intensityBar"></div></div>
-            </div>
-
-            <div class="reading reading-ef">
-                <span class="reading-label">EF Rating</span>
-                <span class="reading-value ef-value" id="canvasEF">EF2</span>
-            </div>
-
-            <div class="reading">
-                <span class="reading-label">Status</span>
-                <span class="reading-value" id="canvasState">Active</span>
-            </div>
-        </div>
-    </div>
-</aside>
+            </aside>
         </div>
     </section>
 
-    <!-- ============================================================
-         02 — ABOUT
-         ============================================================ -->
+    <!-- 02 — ABOUT -->
     <section id="about" class="section">
         <div class="section-head">
             <div class="section-number">02</div>
@@ -474,9 +414,7 @@
         </div>
     </section>
 
-    <!-- ============================================================
-         03 — TYPES
-         ============================================================ -->
+    <!-- 03 — TYPES -->
     <section id="types" class="section">
         <div class="section-head">
             <div class="section-number">03</div>
@@ -486,7 +424,6 @@
             </div>
         </div>
 
-        <!-- Featured type -->
         <div class="feature-type">
             <div class="feature-type-image">
                 <figure>
@@ -510,7 +447,6 @@
             </div>
         </div>
 
-        <!-- Filter -->
         <div class="filter-tabs" role="tablist">
             <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
             <button class="filter-btn" data-filter="supercell" role="tab" aria-selected="false">Supercell</button>
@@ -518,9 +454,7 @@
             <button class="filter-btn" data-filter="seasonal" role="tab" aria-selected="false">Seasonal</button>
         </div>
 
-        <!-- Grid -->
         <div class="types-grid">
-
             <article class="type-card" data-category="supercell">
                 <div class="type-thumb">
                     <img src="https://thestore.com.au/cdn/shop/files/Wedge-tornado.jpg?v=1700090250" alt="Wedge tornado" loading="lazy">
@@ -628,13 +562,10 @@
                     <div class="type-meta">EF0–EF1 · Uncommon</div>
                 </div>
             </article>
-
         </div>
     </section>
 
-    <!-- ============================================================
-         04 — EF SCALE
-         ============================================================ -->
+    <!-- 04 — EF SCALE -->
     <section id="ef-scale" class="section">
         <div class="section-head">
             <div class="section-number">04</div>
@@ -689,9 +620,7 @@
         </div>
     </section>
 
-    <!-- ============================================================
-         05 — FORMATION
-         ============================================================ -->
+    <!-- 05 — FORMATION -->
     <section id="formation" class="section">
         <div class="section-head">
             <div class="section-number">05</div>
@@ -755,9 +684,7 @@
         </div>
     </section>
 
-    <!-- ============================================================
-         06 — SAFETY
-         ============================================================ -->
+    <!-- 06 — SAFETY -->
     <section id="safety" class="section">
         <div class="section-head">
             <div class="section-number">06</div>
@@ -856,18 +783,12 @@
         </div>
     </section>
 
-    <!-- ============================================================
-         SCIENTIFIC NOTE
-         ============================================================ -->
     <div class="scientific-note">
         <div class="note-label">Scientific Note</div>
         <p>This project is a visual particle-based vortex simulation paired with educational documentation. The simulator does not solve the Navier-Stokes equations or reproduce real atmospheric dynamics. Parameter values are illustrative, not actual tornado measurements. The documentation content is simplified for educational purposes and is not a substitute for professional meteorological advice.</p>
     </div>
 </main>
 
-<!-- ============================================================
-     FOOTER
-     ============================================================ -->
 <footer>
     <div class="footer-grid">
         <div>
@@ -902,6 +823,38 @@
         <a href="#" class="back-to-top">Back to top ↑</a>
     </div>
 </footer>
+
+<!-- Toast notification -->
+<div class="toast" id="toast"></div>
+
+<!-- Help overlay -->
+<div class="help-overlay" id="helpOverlay" hidden>
+    <div class="help-modal">
+        <button class="help-close" id="helpClose">✕</button>
+        <h3>Keyboard Shortcuts</h3>
+        <div class="help-grid">
+            <div><kbd>Space</kbd> Pause / Resume</div>
+            <div><kbd>R</kbd> Reset</div>
+            <div><kbd>L</kbd> Lightning</div>
+            <div><kbd>G</kbd> Gust</div>
+            <div><kbd>S</kbd> Sound</div>
+            <div><kbd>F</kbd> Fullscreen</div>
+            <div><kbd>P</kbd> Screenshot</div>
+            <div><kbd>T</kbd> Theme</div>
+            <div><kbd>M</kbd> Multi-vortex</div>
+            <div><kbd>D</kbd> Dual tornado</div>
+            <div><kbd>1-5</kbd> EF Presets</div>
+            <div><kbd>?</kbd> This help</div>
+        </div>
+        <h3 style="margin-top:20px">Tips</h3>
+        <ul class="help-tips">
+            <li>Double-click slider untuk reset ke default</li>
+            <li>Tap canvas untuk pause (mobile)</li>
+            <li>Scroll wheel di canvas untuk zoom</li>
+            <li>Drag canvas untuk geser tornado</li>
+        </ul>
+    </div>
+</div>
 
 <script src="script.js"></script>
 </body>
