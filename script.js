@@ -1,7 +1,7 @@
 /* ============================================================
-   OUTRAGE — Simulator Logic (v4 — full)
-   Performance: offscreen canvas, batched particles,
-   delta time, adaptive quality, visibility pause
+   OUTRAGE — Simulator Logic (v5 — integrated, bug-fixed)
+   Fix: funnel cache rebuild saat tornadoPos berubah,
+   single animate loop, no post-init override
    ============================================================ */
 
 
@@ -58,12 +58,27 @@ let bgCtx = null;
 let funnelCanvas = null;
 let funnelCtx = null;
 let cachedEnv = null;
+let cachedFunnelKey = null; // track funnel cache invalidation
 
 let autoEnvTimer = 0;
 let audioCtx = null;
 let windSource = null;
 let windGain = null;
 let tabVisible = true;
+
+/* Advanced state */
+let multiVortex = false;
+let dualTornado = false;
+let tornadoPos = 0.5;
+let zoom = 1;
+let timeOfDay = 12;
+let formationState = null;
+let formationProgress = 0;
+let subVortices = [];
+let recordedFrames = [];
+let isRecording = false;
+let isReplaying = false;
+let replayIndex = 0;
 
 const random = (min, max) => Math.random() * (max - min) + min;
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
@@ -304,7 +319,7 @@ function resize() {
     createGroundParticles();
 }
 
-function centerX() { return W * 0.5; }
+function centerX() { return W * tornadoPos; }
 function groundY() { return H * 0.88; }
 
 
@@ -381,6 +396,15 @@ function buildFunnelCache() {
     funnelCtx.closePath();
     funnelCtx.fillStyle = grad;
     funnelCtx.fill();
+
+    cachedFunnelKey = `${tornadoPos}|${settings.radius}|${W}|${H}`;
+}
+
+function ensureFunnelCache() {
+    const key = `${tornadoPos}|${settings.radius}|${W}|${H}`;
+    if (cachedFunnelKey !== key) {
+        buildFunnelCache();
+    }
 }
 
 function funnelWidth(y) {
@@ -457,6 +481,36 @@ function createRain() {
     }
 }
 
+function createSubVortices() {
+    subVortices = [];
+    if (!multiVortex) return;
+
+    const count = 4;
+    for (let i = 0; i < count; i++) {
+        subVortices.push({
+            angle: (Math.PI * 2 / count) * i,
+            orbitRadius: 0.5 + Math.random() * 0.3,
+            size: 0.3 + Math.random() * 0.2,
+            speed: 0.02 + Math.random() * 0.02,
+            yOffset: 0.3 + Math.random() * 0.5
+        });
+    }
+}
+
+
+/* ============================================================
+   TIME OF DAY
+   ============================================================ */
+
+function getTimeOfDayColors() {
+    const t = timeOfDay;
+    if (t < 6) return { sky: "#0a0f18", ground: "#0d1210" };
+    if (t < 8) return { sky: "#2a2a3a", ground: "#1a1f1a" };
+    if (t < 17) return { sky: "#2c3d4a", ground: "#1f241f" };
+    if (t < 19) return { sky: "#3a2f3a", ground: "#1f1f1a" };
+    return { sky: "#0a0f18", ground: "#0d1210" };
+}
+
 
 /* ============================================================
    BACKGROUND
@@ -464,9 +518,12 @@ function createRain() {
 
 function background() {
     const env = settings.environment;
+    const colors = getTimeOfDayColors();
+
     if (env === "dust") ctx.fillStyle = "#665f50";
     else if (env === "dark") ctx.fillStyle = "#1c2632";
-    else ctx.fillStyle = "#2c3d4a";
+    else ctx.fillStyle = colors.sky;
+
     ctx.fillRect(0, 0, W, H);
     if (bgCanvas) ctx.drawImage(bgCanvas, 0, 0, W, H);
 }
@@ -506,10 +563,15 @@ function drawClouds() {
 
 function drawFunnel() {
     if (!funnelCanvas) return;
+    ensureFunnelCache();
 
     const cx = centerX();
     const top = H * 0.24;
     const bottom = groundY();
+    const fScale = getFormationScale();
+
+    ctx.save();
+    ctx.globalAlpha = fScale;
 
     ctx.drawImage(funnelCanvas, 0, 0, W, H);
 
@@ -530,11 +592,118 @@ function drawFunnel() {
         ctx.lineWidth = swirlWidth;
         ctx.stroke();
     }
+
+    ctx.restore();
+}
+
+function drawSubVortices() {
+    if (!multiVortex || subVortices.length === 0) return;
+
+    const cx = centerX();
+    const top = H * 0.24;
+    const bottom = groundY();
+    const funnelHeight = bottom - top;
+    const fScale = getFormationScale();
+
+    ctx.save();
+    ctx.globalAlpha = fScale;
+
+    subVortices.forEach(sv => {
+        sv.angle += sv.speed;
+
+        const y = top + funnelHeight * sv.yOffset;
+        const baseWidth = funnelWidth(y);
+        const orbitX = cx + Math.cos(sv.angle) * baseWidth * sv.orbitRadius;
+        const orbitY = y + Math.sin(sv.angle) * 10;
+        const subWidth = baseWidth * sv.size * 0.5;
+
+        const grad = ctx.createLinearGradient(
+            orbitX - subWidth, 0,
+            orbitX + subWidth, 0
+        );
+        grad.addColorStop(0, "rgba(50, 55, 60, 0.3)");
+        grad.addColorStop(0.5, "rgba(180, 175, 160, 0.5)");
+        grad.addColorStop(1, "rgba(50, 55, 60, 0.3)");
+
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.ellipse(orbitX, orbitY, subWidth, subWidth * 2.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = "rgba(218, 211, 192, 0.4)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) {
+            const t = i / 8;
+            const sy = orbitY - subWidth * 2.5 + t * subWidth * 5;
+            const sx = orbitX + Math.sin(t * Math.PI * 4 + time * 3) * subWidth * 0.5;
+            if (i === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+        }
+        ctx.stroke();
+    });
+
+    ctx.restore();
+}
+
+function drawSecondTornado() {
+    if (!dualTornado) return;
+
+    const cx = W * 0.78;
+    const top = H * 0.24;
+    const bottom = groundY();
+    const scale = 0.65;
+    const fScale = getFormationScale();
+
+    const grad = ctx.createLinearGradient(
+        cx - W * 0.1 * scale, 0,
+        cx + W * 0.1 * scale, 0
+    );
+    grad.addColorStop(0, "rgba(30, 35, 40, 0.03)");
+    grad.addColorStop(0.3, "rgba(47, 53, 58, 0.5)");
+    grad.addColorStop(0.5, "rgba(170, 165, 150, 0.6)");
+    grad.addColorStop(0.7, "rgba(55, 60, 62, 0.5)");
+    grad.addColorStop(1, "rgba(20, 25, 30, 0.02)");
+
+    ctx.save();
+    ctx.globalAlpha = fScale;
+
+    ctx.beginPath();
+    ctx.moveTo(cx - funnelWidth(top) * scale, top);
+    for (let y = top; y <= bottom; y += 8) {
+        const w = funnelWidth(y) * scale;
+        const wave = Math.sin(y * 0.05 + time * 2.5 + 2) * 3;
+        ctx.lineTo(cx - w + wave, y);
+    }
+    for (let y = bottom; y >= top; y -= 8) {
+        const w = funnelWidth(y) * scale;
+        const wave = Math.sin(y * 0.05 + time * 2.5 + 2) * 3;
+        ctx.lineTo(cx + w - wave, y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    for (let i = 0; i < 5; i++) {
+        ctx.beginPath();
+        for (let y = top; y < bottom; y += 10) {
+            const width = funnelWidth(y) * scale;
+            const angle = y * 0.035 + time * 2.0 + i * 0.8 + 1;
+            const x = cx + Math.sin(angle) * width * 0.6;
+            if (y === top) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = `rgba(218, 211, 192, ${0.06 + settings.intensity / 2000})`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+    }
+
+    ctx.restore();
 }
 
 
 /* ============================================================
-   PARTICLES — batched
+   PARTICLES
    ============================================================ */
 
 function drawParticles() {
@@ -543,6 +712,10 @@ function drawParticles() {
     const intensityFactor = settings.intensity / 70;
     const dirRad = (settings.direction * Math.PI) / 180;
     const driftX = Math.cos(dirRad) * 0.5;
+    const fScale = getFormationScale();
+
+    ctx.save();
+    ctx.globalAlpha = fScale;
 
     ctx.fillStyle = "rgba(181, 162, 140, 0.6)";
     particles.forEach(p => {
@@ -555,6 +728,8 @@ function drawParticles() {
         if (p.isBrown) return;
         updateAndDrawParticle(p, cx, windFactor, intensityFactor, driftX);
     });
+
+    ctx.restore();
 }
 
 function updateAndDrawParticle(p, cx, windFactor, intensityFactor, driftX) {
@@ -611,14 +786,16 @@ function drawRain() {
     if (settings.rain <= 0) return;
 
     const dirRad = (settings.direction * Math.PI) / 180;
-    const slantX = Math.cos(dirRad) * (2 + settings.wind / 180);
+    const windFactor = 2 + settings.wind / 180;
+    const slantX = Math.cos(dirRad) * windFactor;
 
-    ctx.strokeStyle = "rgba(180, 208, 225, 0.35)";
+    ctx.strokeStyle = "rgba(180, 208, 225, 0.3)";
     ctx.lineWidth = 1;
     ctx.beginPath();
 
     rainDrops.forEach(drop => {
-        drop.y += drop.speed * (settings.rain / 60);
+        const speedFactor = settings.rain / 60;
+        drop.y += drop.speed * speedFactor * 1.2;
         drop.x += slantX * 0.3;
 
         if (drop.y > H) {
@@ -628,8 +805,9 @@ function drawRain() {
         if (drop.x < -20) drop.x = W + 20;
         if (drop.x > W + 20) drop.x = -20;
 
+        const length = drop.length * (1 + settings.rain / 100);
         ctx.moveTo(drop.x, drop.y);
-        ctx.lineTo(drop.x - slantX * 0.4, drop.y - drop.length);
+        ctx.lineTo(drop.x - slantX * 0.4, drop.y - length);
     });
 
     ctx.stroke();
@@ -637,7 +815,7 @@ function drawRain() {
 
 
 /* ============================================================
-   DUST
+   DUST / FOG
    ============================================================ */
 
 function drawDust() {
@@ -647,6 +825,22 @@ function drawDust() {
     glow.addColorStop(1, "rgba(120, 110, 90, 0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, H * 0.45, W, H * 0.55);
+}
+
+function drawFog() {
+    if (settings.environment === "dust") {
+        const fogGrad = ctx.createLinearGradient(0, groundY() - 40, 0, H);
+        fogGrad.addColorStop(0, "rgba(120, 110, 90, 0)");
+        fogGrad.addColorStop(1, "rgba(120, 110, 90, 0.4)");
+        ctx.fillStyle = fogGrad;
+        ctx.fillRect(0, groundY() - 40, W, H - groundY() + 40);
+    } else if (settings.environment === "dark") {
+        const fogGrad = ctx.createLinearGradient(0, groundY() - 30, 0, H);
+        fogGrad.addColorStop(0, "rgba(20, 30, 40, 0)");
+        fogGrad.addColorStop(1, "rgba(20, 30, 40, 0.5)");
+        ctx.fillStyle = fogGrad;
+        ctx.fillRect(0, groundY() - 30, W, H - groundY() + 30);
+    }
 }
 
 
@@ -679,6 +873,44 @@ function drawGroundParticles() {
         ctx.arc(x, y, p.size, 0, Math.PI * 2);
         ctx.fill();
     });
+}
+
+
+/* ============================================================
+   WIND ARROW
+   ============================================================ */
+
+function drawWindArrow() {
+    const cx = W - 60;
+    const cy = 60;
+    const dirRad = (settings.direction * Math.PI) / 180;
+    const length = 30 + settings.wind / 15;
+
+    const ex = cx + Math.cos(dirRad) * length;
+    const ey = cy + Math.sin(dirRad) * length;
+
+    ctx.strokeStyle = "rgba(200, 220, 240, 0.5)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    const headSize = 8;
+    const headAngle = dirRad + Math.PI - 0.4;
+    const headAngle2 = dirRad + Math.PI + 0.4;
+
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex + Math.cos(headAngle) * headSize, ey + Math.sin(headAngle) * headSize);
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex + Math.cos(headAngle2) * headSize, ey + Math.sin(headAngle2) * headSize);
+    ctx.stroke();
+
+    ctx.font = "10px 'JetBrains Mono', monospace";
+    ctx.fillStyle = "rgba(200, 220, 240, 0.6)";
+    ctx.textAlign = "center";
+    ctx.fillText(`${settings.wind} km/h`, cx, cy - 15);
 }
 
 
@@ -795,6 +1027,126 @@ function updateAdaptiveQuality() {
 
 
 /* ============================================================
+   FORMATION ANIMATION
+   ============================================================ */
+
+function startFormation() {
+    if (formationState) return;
+    formationState = "forming";
+    formationProgress = 0;
+    paused = false;
+    showToast("🌪️ Tornado forming...");
+}
+
+function startDissipation() {
+    if (formationState) return;
+    formationState = "dissipating";
+    formationProgress = 0;
+    showToast("💨 Tornado dissipating...");
+}
+
+function updateFormation(dt) {
+    if (!formationState) return;
+
+    if (formationState === "forming") {
+        formationProgress = Math.min(1, formationProgress + dt * 0.4);
+        if (formationProgress >= 1) {
+            formationState = null;
+            showToast("✅ Tornado formed!");
+        }
+    } else if (formationState === "dissipating") {
+        formationProgress = Math.min(1, formationProgress + dt * 0.5);
+        if (formationProgress >= 1) {
+            formationState = null;
+            settings.intensity = 10;
+            showToast("✅ Tornado dissipated");
+        }
+    }
+}
+
+function getFormationScale() {
+    if (!formationState) return 1;
+    if (formationState === "forming") return formationProgress;
+    if (formationState === "dissipating") return 1 - formationProgress;
+    return 1;
+}
+
+
+/* ============================================================
+   RECORD & REPLAY
+   ============================================================ */
+
+function startRecording() {
+    recordedFrames = [];
+    isRecording = true;
+    isReplaying = false;
+    showToast("⏺ Recording...");
+}
+
+function stopRecording() {
+    isRecording = false;
+    if (recordedFrames.length > 0) {
+        showToast(`✅ Recorded ${recordedFrames.length} frames`);
+    }
+}
+
+function replayRecording() {
+    if (recordedFrames.length === 0) {
+        showToast("❌ No recording to replay");
+        return;
+    }
+    isReplaying = true;
+    replayIndex = 0;
+    showToast("▶ Replaying...");
+}
+
+function captureFrame() {
+    if (!isRecording) return;
+    try {
+        const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        recordedFrames.push(frame);
+        if (recordedFrames.length > 300) stopRecording();
+    } catch (e) {
+        console.warn("Frame capture failed:", e);
+        stopRecording();
+    }
+}
+
+function playbackFrame() {
+    if (!isReplaying || recordedFrames.length === 0) return;
+
+    if (replayIndex >= recordedFrames.length) {
+        isReplaying = false;
+        showToast("✅ Replay done");
+        return;
+    }
+
+    try {
+        ctx.putImageData(recordedFrames[replayIndex], 0, 0);
+        replayIndex++;
+    } catch (e) {
+        isReplaying = false;
+    }
+}
+
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+
+let toastTimeout = null;
+
+function showToast(message, duration = 2000) {
+    const toast = document.getElementById("toast");
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add("show");
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove("show"), duration);
+}
+
+
+/* ============================================================
    ANIMATION LOOP
    ============================================================ */
 
@@ -833,17 +1185,25 @@ function animate(now) {
         if (shake < 0.5) shake = 0;
         const sx = (Math.random() - 0.5) * shake;
         const sy = (Math.random() - 0.5) * shake;
-        canvas.style.transform = `translate(${sx}px, ${sy}px)`;
-    } else if (canvas.style.transform) {
-        canvas.style.transform = "";
+        canvas.style.transform = `translate(${sx}px, ${sy}px) scale(${zoom})`;
+        canvas.style.transformOrigin = `${tornadoPos * 100}% 50%`;
+    } else {
+        canvas.style.transform = `scale(${zoom})`;
+        canvas.style.transformOrigin = `${tornadoPos * 100}% 50%`;
     }
 
     updateHUD(now);
+    updateFormation(dt);
+
+    if (isReplaying) {
+        playbackFrame();
+        return;
+    }
 
     if (paused) return;
 
     const scaledDt = dt * speedMultiplier;
-    time += scaledDt * 1.0;
+    time += scaledDt;
     elapsedTime += scaledDt;
 
     if (settings.autoEnv) {
@@ -854,14 +1214,20 @@ function animate(now) {
         }
     }
 
+    if (isRecording) captureFrame();
+
     background();
     drawClouds();
     drawRain();
     drawDust();
     drawFunnel();
+    drawSubVortices();
+    drawSecondTornado();
     drawParticles();
     drawGroundParticles();
+    drawFog();
     drawLightning();
+    drawWindArrow();
 }
 
 
@@ -941,14 +1307,13 @@ if (envSelect) {
 
 
 /* ============================================================
-   PRESETS
+   PRESETS BUTTONS
    ============================================================ */
 
 document.querySelectorAll(".preset-btn").forEach(btn => {
     btn.addEventListener("click", () => {
         const preset = PRESETS[btn.dataset.preset];
         if (!preset) return;
-
         Object.assign(settings, preset);
 
         Object.keys(preset).forEach(key => {
@@ -1060,6 +1425,8 @@ if (resetBtn) {
         elapsedTime = 0;
         autoEnvTimer = 0;
         speedMultiplier = 1;
+        formationState = null;
+        formationProgress = 0;
 
         document.querySelectorAll(".speed-btn").forEach(b => b.classList.remove("active"));
         const defaultSpeed = document.querySelector('.speed-btn[data-speed="1"]');
@@ -1097,7 +1464,6 @@ function toggleSound() {
     settings.sound = !settings.sound;
     const btn = document.getElementById("soundBtn");
     const volumeControl = document.getElementById("volumeControl");
-
     if (settings.sound) {
         initAudio();
         if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
@@ -1107,7 +1473,6 @@ function toggleSound() {
         if (btn) btn.textContent = "Sound: Off";
         if (volumeControl) volumeControl.hidden = true;
     }
-
     updateWindAudio();
 }
 
@@ -1137,6 +1502,7 @@ if (screenshotBtn) {
             link.download = `outrage-tornado-${Date.now()}.png`;
             link.href = canvas.toDataURL("image/png");
             link.click();
+            showToast("📸 Screenshot saved");
         } catch (e) {
             console.warn("Screenshot failed:", e);
         }
@@ -1145,7 +1511,7 @@ if (screenshotBtn) {
 
 
 /* ============================================================
-   AUTO ENVIRONMENT TOGGLE
+   TOGGLES: AUTO ENV / SHAKE / PERF
    ============================================================ */
 
 const autoEnvBtn = document.getElementById("autoEnvBtn");
@@ -1158,11 +1524,6 @@ if (autoEnvBtn) {
     });
 }
 
-
-/* ============================================================
-   SHAKE TOGGLE
-   ============================================================ */
-
 const shakeBtn = document.getElementById("shakeBtn");
 if (shakeBtn) {
     shakeBtn.addEventListener("click", () => {
@@ -1171,11 +1532,6 @@ if (shakeBtn) {
         shakeBtn.classList.toggle("active", !settings.shakeEnabled);
     });
 }
-
-
-/* ============================================================
-   PERF MODE TOGGLE
-   ============================================================ */
 
 const perfBtn = document.getElementById("perfBtn");
 if (perfBtn) {
@@ -1189,29 +1545,296 @@ if (perfBtn) {
 
 
 /* ============================================================
+   ADVANCED CONTROL BINDINGS
+   ============================================================ */
+
+const formBtn = document.getElementById("formBtn");
+if (formBtn) formBtn.addEventListener("click", startFormation);
+
+const dissipateBtn = document.getElementById("dissipateBtn");
+if (dissipateBtn) dissipateBtn.addEventListener("click", startDissipation);
+
+const multiVortexBtn = document.getElementById("multiVortexBtn");
+if (multiVortexBtn) {
+    multiVortexBtn.addEventListener("click", () => {
+        multiVortex = !multiVortex;
+        multiVortexBtn.textContent = `Multi-Vortex: ${multiVortex ? "On" : "Off"}`;
+        multiVortexBtn.classList.toggle("active", multiVortex);
+        createSubVortices();
+        showToast(multiVortex ? "🌀 Multi-vortex ON" : "Multi-vortex OFF");
+    });
+}
+
+const dualBtn = document.getElementById("dualBtn");
+if (dualBtn) {
+    dualBtn.addEventListener("click", () => {
+        dualTornado = !dualTornado;
+        dualBtn.textContent = `Dual Tornado: ${dualTornado ? "On" : "Off"}`;
+        dualBtn.classList.toggle("active", dualTornado);
+        showToast(dualTornado ? "🌪️🌪️ Dual tornado ON" : "Dual tornado OFF");
+    });
+}
+
+const timeOfDayInput = document.getElementById("timeOfDay");
+if (timeOfDayInput) {
+    timeOfDayInput.addEventListener("input", e => {
+        timeOfDay = Number(e.target.value);
+        const h = Math.floor(timeOfDay);
+        const m = Math.floor((timeOfDay - h) * 60);
+        const valEl = document.getElementById("timeOfDayValue");
+        if (valEl) valEl.textContent = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+    });
+}
+
+const tornadoPosInput = document.getElementById("tornadoPos");
+if (tornadoPosInput) {
+    tornadoPosInput.addEventListener("input", e => {
+        tornadoPos = Number(e.target.value) / 100;
+        const valEl = document.getElementById("tornadoPosValue");
+        if (valEl) valEl.textContent = `${e.target.value}%`;
+        /* Cache invalidated, next frame rebuild */
+        cachedFunnelKey = null;
+    });
+}
+
+const zoomInput = document.getElementById("zoom");
+if (zoomInput) {
+    zoomInput.addEventListener("input", e => {
+        zoom = Number(e.target.value);
+        const valEl = document.getElementById("zoomValue");
+        if (valEl) valEl.textContent = `${zoom.toFixed(1)}×`;
+        canvas.style.transform = `scale(${zoom})`;
+        canvas.style.transformOrigin = `${tornadoPos * 100}% 50%`;
+    });
+}
+
+
+/* ============================================================
+   PRESET SAVE / LOAD
+   ============================================================ */
+
+function savePreset() {
+    const preset = {
+        wind: settings.wind,
+        direction: settings.direction,
+        radius: settings.radius,
+        intensity: settings.intensity,
+        debris: settings.debris,
+        rain: settings.rain,
+        environment: settings.environment,
+        multiVortex,
+        dualTornado
+    };
+    try {
+        localStorage.setItem("outrage-preset", JSON.stringify(preset));
+        showToast("💾 Preset saved");
+    } catch (e) {
+        showToast("❌ Save failed");
+    }
+}
+
+function loadPreset() {
+    try {
+        const saved = localStorage.getItem("outrage-preset");
+        if (!saved) {
+            showToast("❌ No saved preset");
+            return;
+        }
+        const preset = JSON.parse(saved);
+        Object.assign(settings, preset);
+
+        ["wind", "direction", "radius", "intensity", "debris", "rain"].forEach(key => {
+            const el = document.getElementById(key);
+            const val = document.getElementById(key + "Value");
+            if (el) el.value = preset[key];
+            if (val) {
+                const suffix = key === "wind" ? " km/h"
+                              : key === "radius" ? " m"
+                              : key === "debris" ? ""
+                              : "%";
+                val.textContent = preset[key] + suffix;
+            }
+        });
+
+        const envEl = document.getElementById("environment");
+        if (envEl) envEl.value = preset.environment;
+
+        multiVortex = !!preset.multiVortex;
+        dualTornado = !!preset.dualTornado;
+
+        if (multiVortexBtn) {
+            multiVortexBtn.textContent = `Multi-Vortex: ${multiVortex ? "On" : "Off"}`;
+            multiVortexBtn.classList.toggle("active", multiVortex);
+        }
+        if (dualBtn) {
+            dualBtn.textContent = `Dual Tornado: ${dualTornado ? "On" : "Off"}`;
+            dualBtn.classList.toggle("active", dualTornado);
+        }
+
+        createSubVortices();
+        createParticles();
+        updateWindAudio();
+        updateTelemetry(true);
+        showToast("📂 Preset loaded");
+    } catch (e) {
+        showToast("❌ Load failed");
+    }
+}
+
+const savePresetBtn = document.getElementById("savePresetBtn");
+if (savePresetBtn) savePresetBtn.addEventListener("click", savePreset);
+
+const loadPresetBtn = document.getElementById("loadPresetBtn");
+if (loadPresetBtn) loadPresetBtn.addEventListener("click", loadPreset);
+
+
+/* ============================================================
+   RECORD BUTTON
+   ============================================================ */
+
+const recordBtn = document.getElementById("recordBtn");
+if (recordBtn) {
+    recordBtn.addEventListener("click", () => {
+        if (isRecording) {
+            stopRecording();
+            recordBtn.textContent = "⏺ Record";
+            recordBtn.classList.remove("active");
+        } else if (isReplaying) {
+            isReplaying = false;
+            replayRecording();
+        } else {
+            startRecording();
+            recordBtn.textContent = "⏹ Stop";
+            recordBtn.classList.add("active");
+        }
+    });
+}
+
+
+/* ============================================================
+   HELP OVERLAY
+   ============================================================ */
+
+const helpOverlay = document.getElementById("helpOverlay");
+const helpBtn = document.getElementById("helpBtn");
+const helpClose = document.getElementById("helpClose");
+
+if (helpBtn && helpOverlay) {
+    helpBtn.addEventListener("click", () => {
+        helpOverlay.hidden = false;
+    });
+}
+
+if (helpClose && helpOverlay) {
+    helpClose.addEventListener("click", () => {
+        helpOverlay.hidden = true;
+    });
+
+    helpOverlay.addEventListener("click", e => {
+        if (e.target === helpOverlay) helpOverlay.hidden = true;
+    });
+}
+
+
+/* ============================================================
+   SCROLL WHEEL ZOOM
+   ============================================================ */
+
+canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.1 : 0.1;
+    zoom = clamp(zoom + delta, 0.7, 1.8);
+    if (zoomInput) zoomInput.value = zoom;
+    const valEl = document.getElementById("zoomValue");
+    if (valEl) valEl.textContent = `${zoom.toFixed(1)}×`;
+    canvas.style.transform = `scale(${zoom})`;
+    canvas.style.transformOrigin = `${tornadoPos * 100}% 50%`;
+}, { passive: false });
+
+
+/* ============================================================
+   DRAG CANVAS
+   ============================================================ */
+
+let isDragging = false;
+let dragStartX = 0;
+let dragStartPos = 0;
+
+canvas.addEventListener("mousedown", e => {
+    isDragging = true;
+    dragStartX = e.clientX;
+    dragStartPos = tornadoPos;
+});
+
+window.addEventListener("mousemove", e => {
+    if (!isDragging) return;
+    const rect = canvas.getBoundingClientRect();
+    const deltaX = e.clientX - dragStartX;
+    tornadoPos = clamp(dragStartPos + deltaX / rect.width, 0.2, 0.8);
+    if (tornadoPosInput) tornadoPosInput.value = Math.round(tornadoPos * 100);
+    const valEl = document.getElementById("tornadoPosValue");
+    if (valEl) valEl.textContent = `${Math.round(tornadoPos * 100)}%`;
+    cachedFunnelKey = null;
+});
+
+window.addEventListener("mouseup", () => {
+    isDragging = false;
+});
+
+
+/* ============================================================
    KEYBOARD SHORTCUTS
    ============================================================ */
 
 document.addEventListener("keydown", e => {
     if (["INPUT", "SELECT", "TEXTAREA"].includes(e.target.tagName)) return;
 
+    const key = e.key.toLowerCase();
+
     if (e.code === "Space") {
         e.preventDefault();
         togglePause();
-    } else if (e.key.toLowerCase() === "r") {
+    } else if (key === "r") {
         if (resetBtn) resetBtn.click();
-    } else if (e.key.toLowerCase() === "l") {
+    } else if (key === "l") {
         triggerLightning();
-    } else if (e.key.toLowerCase() === "g") {
+    } else if (key === "g") {
         triggerGust();
-    } else if (e.key.toLowerCase() === "s") {
+    } else if (key === "s") {
         toggleSound();
-    } else if (e.key.toLowerCase() === "f") {
+    } else if (key === "f") {
         if (fullscreenBtn) fullscreenBtn.click();
-    } else if (e.key.toLowerCase() === "p") {
+    } else if (key === "p") {
         if (screenshotBtn) screenshotBtn.click();
-    } else if (e.key.toLowerCase() === "t") {
+    } else if (key === "t") {
         if (themeToggle) themeToggle.click();
+    } else if (key === "m") {
+        if (multiVortexBtn) multiVortexBtn.click();
+    } else if (key === "d") {
+        if (dualBtn) dualBtn.click();
+    } else if (key === "?" || (e.shiftKey && key === "/")) {
+        if (helpOverlay) helpOverlay.hidden = !helpOverlay.hidden;
+    } else if (key >= "1" && key <= "5") {
+        const preset = PRESETS["ef" + key];
+        if (preset) {
+            Object.assign(settings, preset);
+            Object.keys(preset).forEach(k => {
+                const el = document.getElementById(k);
+                const val = document.getElementById(k + "Value");
+                if (el) el.value = preset[k];
+                if (val) {
+                    const suffix = k === "wind" ? " km/h"
+                                  : k === "radius" ? " m"
+                                  : k === "debris" ? ""
+                                  : "%";
+                    val.textContent = preset[k] + suffix;
+                }
+            });
+            createParticles();
+            updateWindAudio();
+            updateTelemetry(true);
+            showToast(`EF${key} preset loaded`);
+        }
     }
 });
 
@@ -1226,7 +1849,6 @@ const typeCards = document.querySelectorAll(".type-card");
 filterButtons.forEach(btn => {
     btn.addEventListener("click", () => {
         const filter = btn.dataset.filter;
-
         filterButtons.forEach(b => {
             b.classList.remove("active");
             b.setAttribute("aria-selected", "false");
@@ -1256,13 +1878,11 @@ function saveStateToHash() {
     params.set("p", settings.debris);
     params.set("rn", settings.rain);
     params.set("e", settings.environment);
-    const hash = params.toString();
-    history.replaceState(null, "", `#${hash}`);
+    history.replaceState(null, "", `#${params.toString()}`);
 }
 
 function loadStateFromHash() {
     if (!window.location.hash || window.location.hash.length < 2) return false;
-
     try {
         const params = new URLSearchParams(window.location.hash.slice(1));
         let loaded = false;
@@ -1274,7 +1894,6 @@ function loadStateFromHash() {
             p: ["debris", ""],
             rn: ["rain", "%"]
         };
-
         Object.entries(keyMap).forEach(([shortKey, [fullKey, suffix]]) => {
             const val = params.get(shortKey);
             if (val === null) return;
@@ -1287,7 +1906,6 @@ function loadStateFromHash() {
             if (valEl) valEl.textContent = num + suffix;
             loaded = true;
         });
-
         const env = params.get("e");
         if (env && ["normal", "dark", "dust"].includes(env)) {
             settings.environment = env;
@@ -1295,7 +1913,6 @@ function loadStateFromHash() {
             if (envEl) envEl.value = env;
             loaded = true;
         }
-
         return loaded;
     } catch (e) {
         console.warn("Hash load failed:", e);
@@ -1315,20 +1932,46 @@ document.addEventListener("visibilitychange", () => {
 
 
 /* ============================================================
-   INIT
+   MOBILE DETECTION
    ============================================================ */
 
-window.addEventListener("resize", handleResize);
+function detectMobile() {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
+        || window.innerWidth < 768;
+}
 
-loadStateFromHash();
-resize();
-updateScrollState();
-updateTelemetry(true);
-animate(performance.now());
+if (detectMobile()) {
+    perfMode = true;
+    currentQuality = 0.5;
+    const pb = document.getElementById("perfBtn");
+    if (pb) {
+        pb.classList.add("active");
+        pb.textContent = "Perf Mode: On";
+    }
+
+    if (settings.debris > 600) {
+        settings.debris = 500;
+        const debrisEl = document.getElementById("debris");
+        const debrisVal = document.getElementById("debrisValue");
+        if (debrisEl) debrisEl.value = 500;
+        if (debrisVal) debrisVal.textContent = "500";
+    }
+}
 
 
 /* ============================================================
-   TOUCH GESTURES — tap canvas untuk pause (mobile)
+   ORIENTATION CHANGE
+   ============================================================ */
+
+window.addEventListener("orientationchange", () => {
+    setTimeout(resize, 200);
+    if (mainNav) mainNav.classList.remove("open");
+    if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
+});
+
+
+/* ============================================================
+   TOUCH GESTURES
    ============================================================ */
 
 let touchStartTime = 0;
@@ -1344,12 +1987,9 @@ canvas.addEventListener("touchstart", e => {
 
 canvas.addEventListener("touchend", e => {
     if (e.changedTouches.length !== 1) return;
-
     const dt = Date.now() - touchStartTime;
     const dx = Math.abs(e.changedTouches[0].clientX - touchStartX);
     const dy = Math.abs(e.changedTouches[0].clientY - touchStartY);
-
-    /* Tap singkat (< 300ms) dan tidak gerak (< 10px) = toggle pause */
     if (dt < 300 && dx < 10 && dy < 10) {
         togglePause();
     }
@@ -1357,49 +1997,92 @@ canvas.addEventListener("touchend", e => {
 
 
 /* ============================================================
-   ORIENTATION CHANGE — resize ulang
+   INIT
    ============================================================ */
 
-window.addEventListener("orientationchange", () => {
-    setTimeout(resize, 200);
+window.addEventListener("resize", handleResize);
+
+loadStateFromHash();
+resize();
+updateScrollState();
+updateTelemetry(true);
+createSubVortices();
+animate(performance.now());
+
+/* ============================================================
+   MOBILE TAB SWITCHER
+   ============================================================ */
+
+const mobileTabs = document.querySelectorAll(".mobile-tab");
+const tabPanels = document.querySelectorAll(".tab-panel");
+
+mobileTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+        const target = tab.dataset.tab;
+
+        mobileTabs.forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+
+        tabPanels.forEach(panel => {
+            panel.classList.toggle("active", panel.dataset.panel === target);
+        });
+    });
 });
 
-
 /* ============================================================
-   MOBILE: kurangi beban render otomatis
+   ADVANCED CONTROLS — collapsible di mobile
    ============================================================ */
 
-function detectMobile() {
-    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent)
-        || window.innerWidth < 768;
+const advControls = document.querySelector(".advanced-controls");
+if (advControls && window.innerWidth <= 900) {
+    const toggleBtn = document.createElement("button");
+    toggleBtn.className = "advanced-toggle";
+    toggleBtn.textContent = "Advanced Controls";
+    advControls.parentNode.insertBefore(toggleBtn, advControls);
+
+    toggleBtn.addEventListener("click", () => {
+        const isOpen = advControls.classList.toggle("open");
+        toggleBtn.classList.toggle("open", isOpen);
+    });
 }
-
-if (detectMobile()) {
-    /* Auto aktifkan perf mode di mobile */
-    perfMode = true;
-    currentQuality = 0.5;
-    const perfBtn = document.getElementById("perfBtn");
-    if (perfBtn) {
-        perfBtn.classList.add("active");
-        perfBtn.textContent = "Perf Mode: On";
-    }
-
-    /* Kurangi particle default di mobile */
-    if (settings.debris > 600) {
-        settings.debris = 500;
-        const debrisEl = document.getElementById("debris");
-        const debrisVal = document.getElementById("debrisValue");
-        if (debrisEl) debrisEl.value = 500;
-        if (debrisVal) debrisVal.textContent = "500";
-    }
-}
-
 
 /* ============================================================
-   CLOSE MOBILE MENU SAAT ORIENTATION CHANGE
+   MOBILE HUD — update dari telemetry
    ============================================================ */
 
-window.addEventListener("orientationchange", () => {
-    if (mainNav) mainNav.classList.remove("open");
-    if (menuToggle) menuToggle.setAttribute("aria-expanded", "false");
+const mhudWind = document.getElementById("mhudWind");
+const mhudEF = document.getElementById("mhudEF");
+const mhudIntensity = document.getElementById("mhudIntensity");
+
+function updateMobileHUD() {
+    if (mhudWind) mhudWind.textContent = settings.wind;
+    if (mhudIntensity) mhudIntensity.textContent = settings.intensity;
+
+    if (mhudEF) {
+        const ef = getEFScale(settings.wind);
+        mhudEF.textContent = ef;
+        mhudEF.style.background = getEFColor(ef);
+    }
+}
+
+/* Hook ke updateTelemetry — update setiap kali telemetry berubah */
+const originalUpdateTelemetry = updateTelemetry;
+updateTelemetry = function(force = false) {
+    originalUpdateTelemetry(force);
+    updateMobileHUD();
+};
+
+/* Initial update */
+updateMobileHUD();
+
+/* ============================================================
+   AUTO-SWITCH TAB saat user interaksi
+   ============================================================ */
+
+/* Saat user klik preset, otomatis switch ke tab Parameters */
+document.querySelectorAll(".preset-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const paramsTab = document.querySelector('.mobile-tab[data-tab="params"]');
+        if (paramsTab) paramsTab.click();
+    });
 });

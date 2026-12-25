@@ -2641,3 +2641,570 @@ canvas {
         border-left-color: black;
     }
 }
+
+/* ============================================================
+   ADVANCED CONTROLS
+   ============================================================ */
+
+.advanced-controls {
+    margin-top: 20px;
+    padding: 18px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.adv-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.adv-group-wide {
+    grid-column: 1 / -1;
+}
+
+.adv-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 4px;
+}
+
+.adv-value {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink);
+    min-width: 48px;
+    text-align: right;
+}
+
+.adv-btn {
+    padding: 7px 12px;
+    font-size: 11px;
+    font-family: var(--mono);
+    letter-spacing: 0.5px;
+    background: var(--paper);
+    border: 1px solid var(--line-dark);
+    color: var(--ink-soft);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    min-height: 34px;
+}
+
+.adv-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+}
+
+.adv-btn.active {
+    background: var(--accent);
+    color: var(--paper);
+    border-color: var(--accent);
+}
+
+/* --- Toast --- */
+.toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 24px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: var(--mono);
+    letter-spacing: 0.5px;
+    z-index: 1000;
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+}
+
+/* --- Help overlay --- */
+.help-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    animation: fadeIn 0.2s ease;
+}
+
+.help-overlay[hidden] {
+    display: none;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.help-modal {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 32px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.help-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--line);
+    color: var(--ink-soft);
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.help-close:hover {
+    background: var(--ink);
+    color: var(--paper);
+}
+
+.help-modal h3 {
+    font-family: var(--serif);
+    font-size: 22px;
+    margin-bottom: 20px;
+    color: var(--ink);
+}
+
+.help-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 24px;
+    font-size: 13px;
+    color: var(--ink-soft);
+}
+
+.help-grid kbd {
+    display: inline-block;
+    padding: 3px 8px;
+    background: var(--paper-2);
+    border: 1px solid var(--line-dark);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    margin-right: 8px;
+    min-width: 28px;
+    text-align: center;
+    box-shadow: 0 2px 0 var(--line-dark);
+}
+
+.help-tips {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 13px;
+    color: var(--ink-soft);
+    line-height: 1.8;
+}
+
+.help-tips li::before {
+    content: '→ ';
+    color: var(--accent);
+    font-weight: bold;
+}
+
+/* --- Mobile responsive --- */
+@media (max-width: 600px) {
+    .advanced-controls {
+        grid-template-columns: 1fr;
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .adv-group-wide {
+        grid-column: 1;
+    }
+
+    .adv-btn {
+        flex: 1 1 calc(50% - 4px);
+        font-size: 10px;
+        padding: 8px 6px;
+        min-height: 40px;
+        justify-content: center;
+    }
+
+    .help-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .help-modal {
+        padding: 24px 20px;
+    }
+
+    .toast {
+        bottom: 20px;
+        font-size: 12px;
+        padding: 10px 18px;
+    }
+}
+
+/* --- Fullscreen controls tetap terlihat --- */
+.canvas-frame:fullscreen ~ .controls,
+.canvas-frame:fullscreen ~ .controls-secondary,
+.canvas-frame:fullscreen ~ .presets,
+.canvas-frame:fullscreen ~ .advanced-controls {
+    display: flex;
+}
+
+/* ============================================================
+   MOBILE TAB SWITCHER — fix scroll jauh
+   ============================================================ */
+
+/* Sembunyikan di desktop */
+.mobile-tabs,
+.mobile-hud {
+    display: none;
+}
+
+/* Tampilkan di tablet & mobile */
+@media (max-width: 900px) {
+    .mobile-tabs {
+        display: flex;
+        gap: 0;
+        margin-bottom: 16px;
+        border-bottom: 1px solid var(--line);
+        position: sticky;
+        top: 64px;
+        background: var(--paper);
+        z-index: 10;
+        padding-top: 8px;
+    }
+
+    .mobile-tab {
+        flex: 1;
+        padding: 12px 16px;
+        font-family: var(--mono);
+        font-size: 11px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        background: transparent;
+        border: none;
+        border-bottom: 2px solid transparent;
+        color: var(--muted);
+        cursor: pointer;
+        transition: all 0.2s;
+        min-height: 44px;
+    }
+
+    .mobile-tab.active {
+        color: var(--ink);
+        border-bottom-color: var(--accent);
+        font-weight: 600;
+    }
+
+    /* Tab panel — hide non-active */
+    .tab-panel {
+        display: none;
+        padding-top: 4px;
+    }
+
+    .tab-panel.active {
+        display: block;
+    }
+
+    /* Mini HUD — selalu kelihatan */
+    .mobile-hud {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        padding: 10px 12px;
+        background: var(--paper-2);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        margin-bottom: 16px;
+    }
+
+    .mhud-item {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .mhud-label {
+        font-family: var(--mono);
+        font-size: 9px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .mhud-value {
+        font-family: var(--mono);
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--ink);
+    }
+
+    .mhud-value.ef-value {
+        display: inline-block;
+        padding: 2px 6px;
+        border-radius: 3px;
+        background: var(--ef2);
+        color: var(--paper);
+        font-size: 11px;
+        text-align: center;
+    }
+}
+
+/* Desktop: tetap 2 kolom seperti biasa */
+@media (min-width: 901px) {
+    .side-block {
+        display: block !important;
+    }
+
+    .sim-side {
+        display: flex;
+        flex-direction: column;
+    }
+}
+
+/* Mobile: sticky canvas — canvas tetap di atas saat scroll tab */
+@media (max-width: 900px) {
+    .workspace {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .sim-main {
+        position: sticky;
+        top: 60px;
+        z-index: 5;
+        background: var(--paper);
+        padding-bottom: 8px;
+    }
+
+    /* Canvas sedikit lebih kecil biar tab kebawah kelihatan */
+    .canvas-frame {
+        aspect-ratio: 4 / 5;
+        min-height: 300px;
+    }
+
+    /* Kontrol di bawah canvas — lebih compact */
+    .controls,
+    .controls-secondary {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .controls button {
+        flex: 1 1 calc(33.333% - 4px);
+        min-height: 38px;
+        font-size: 11px;
+        padding: 8px 6px;
+    }
+
+    .controls button.primary {
+        flex: 1 1 calc(33.333% - 4px);
+    }
+
+    .controls-secondary {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .secondary-btn {
+        flex: 1 1 calc(50% - 3px);
+        min-height: 36px;
+        font-size: 10px;
+        padding: 6px 4px;
+    }
+
+    .speed-control {
+        flex: 1 1 100%;
+        margin-bottom: 0;
+    }
+
+    /* Presets jadi 1 baris compact */
+    .presets {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 12px;
+    }
+
+    .preset-label {
+        width: 100%;
+        margin-bottom: 0;
+    }
+
+    .preset-btn {
+        flex: 1 1 calc(20% - 5px);
+        min-height: 38px;
+        font-size: 10px;
+        padding: 6px 4px;
+    }
+
+    /* Advanced controls — collapsed by default di mobile */
+    .advanced-controls {
+        grid-template-columns: 1fr;
+        gap: 10px;
+        padding: 12px;
+        margin-top: 12px;
+    }
+
+    .adv-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .adv-group-wide {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+    }
+
+    .adv-group-wide .adv-label {
+        display: block;
+        width: 100%;
+    }
+
+    .adv-group-wide input[type=range] {
+        width: 100%;
+    }
+
+    .adv-btn {
+        flex: 1 1 calc(50% - 4px);
+        min-height: 38px;
+        font-size: 10px;
+        padding: 8px 6px;
+        justify-content: center;
+    }
+
+    /* Fullscreen button selalu kelihatan di mobile */
+    .fullscreen-btn {
+        opacity: 1;
+        width: 36px;
+        height: 36px;
+    }
+
+    /* HUD compact */
+    .hud {
+        font-size: 8px;
+        padding: 4px 6px;
+        gap: 6px;
+        bottom: 6px;
+        left: 6px;
+    }
+
+    .hud-load-bar {
+        width: 24px;
+    }
+}
+
+/* Small mobile */
+@media (max-width: 600px) {
+    .mobile-tabs {
+        top: 56px;
+    }
+
+    .sim-main {
+        position: sticky;
+        top: 52px;
+    }
+
+    .canvas-frame {
+        aspect-ratio: 1 / 1;
+        min-height: 280px;
+    }
+
+    .controls button {
+        flex: 1 1 calc(50% - 3px);
+    }
+
+    .preset-btn {
+        flex: 1 1 calc(25% - 5px);
+    }
+
+    .adv-btn {
+        flex: 1 1 calc(50% - 3px);
+        font-size: 9px;
+    }
+}
+
+/* ============================================================
+   ADVANCED CONTROLS — collapsible di mobile
+   ============================================================ */
+
+/* Toggle button untuk advanced controls (mobile only) */
+.advanced-toggle {
+    display: none;
+    width: 100%;
+    padding: 10px 14px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    cursor: pointer;
+    margin-top: 12px;
+    text-align: left;
+    justify-content: space-between;
+}
+
+.advanced-toggle::after {
+    content: '▾';
+    font-size: 12px;
+    transition: transform 0.2s;
+}
+
+.advanced-toggle.open::after {
+    transform: rotate(180deg);
+}
+
+@media (max-width: 900px) {
+    .advanced-toggle {
+        display: flex;
+        align-items: center;
+    }
+
+    .advanced-controls {
+        display: none;
+        margin-top: 0;
+    }
+
+    .advanced-controls.open {
+        display: grid;
+    }
+}
