@@ -1,0 +1,269 @@
+/* ============================================================
+   FIELD GUIDE PAGE
+   ============================================================ */
+
+.page-hero {
+    padding: 64px 0 32px;
+}
+
+.page-hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(38px, 6vw, 64px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    margin: 12px 0 18px;
+    color: var(--ink);
+}
+
+.page-hero h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+}
+
+.page-hero .lede {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    max-width: 640px;
+}
+
+nav a.current {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+nav a.current::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+/* ============================================================
+   ANATOMY
+   ============================================================ */
+
+.anatomy-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+
+.anatomy-diagram {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 16px;
+    overflow: hidden;
+}
+
+.anatomy-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.hotspot {
+    cursor: pointer;
+    transition: transform 0.2s;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.hotspot:hover {
+    transform: scale(1.15);
+}
+
+.hotspot:focus {
+    outline: none;
+}
+
+.hotspot:focus circle {
+    stroke-width: 2.5;
+}
+
+.anatomy-info {
+    padding: 24px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+}
+
+.anatomy-info h3 {
+    font-family: var(--serif);
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: var(--ink);
+}
+
+.anatomy-info p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+}
+
+/* ============================================================
+   QUIZ
+   ============================================================ */
+
+.quiz-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-width: 680px;
+}
+
+.quiz-card {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 20px;
+}
+
+.quiz-card h4 {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin-bottom: 12px;
+    color: var(--ink);
+}
+
+.quiz-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.quiz-opt {
+    padding: 8px 14px;
+    background: var(--paper);
+    border: 1px solid var(--line-dark);
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--ink);
+    transition: all 0.15s;
+}
+
+.quiz-opt:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.quiz-opt.correct {
+    background: var(--ef0);
+    color: var(--paper);
+    border-color: var(--ef0);
+}
+
+.quiz-opt.wrong {
+    background: var(--ef5);
+    color: var(--paper);
+    border-color: var(--ef5);
+}
+
+.quiz-opt:disabled {
+    cursor: default;
+    opacity: 0.9;
+}
+
+.quiz-feedback {
+    margin-top: 10px;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--muted);
+    min-height: 18px;
+}
+
+/* ============================================================
+   CHECKLIST
+   ============================================================ */
+
+.checklist {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.check-item:hover {
+    border-color: var(--accent);
+}
+
+.check-item input[type="checkbox"] {
+    margin-top: 3px;
+    width: 16px;
+    height: 16px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.check-item span {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+}
+
+.check-item.done {
+    border-color: var(--ef0);
+    background: color-mix(in srgb, var(--ef0) 10%, var(--paper-2));
+}
+
+.check-item.done span {
+    color: var(--ink);
+    text-decoration: line-through;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 900px) {
+    .anatomy-layout {
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .page-hero {
+        padding: 36px 0 24px;
+    }
+
+    .page-hero h1 {
+        font-size: 34px;
+    }
+
+    .anatomy-info {
+        padding: 18px;
+    }
+
+    .quiz-card {
+        padding: 16px;
+    }
+
+    .quiz-opt {
+        flex: 1 1 calc(50% - 4px);
+        text-align: center;
+    }
+
+    .checklist {
+        grid-template-columns: 1fr;
+    }
+}

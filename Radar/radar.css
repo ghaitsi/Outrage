@@ -1,0 +1,278 @@
+/* ============================================================
+   RADAR PAGE — dengan style konsisten OUTRAGE
+   ============================================================ */
+
+.page-hero {
+    padding: 64px 0 32px;
+}
+
+.page-hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(38px, 6vw, 64px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    margin: 12px 0 18px;
+    color: var(--ink);
+}
+
+.page-hero h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+}
+
+.page-hero .lede {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    max-width: 640px;
+}
+
+/* Active nav link */
+nav a.current {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+nav a.current::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+/* ============================================================
+   RADAR LAYOUT
+   ============================================================ */
+
+.radar-layout {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 36px;
+    align-items: start;
+}
+
+.radar-canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-height: 640px;
+    background: #04080d;
+    border: 1px solid var(--line-dark);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+#radarCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.radar-legend {
+    position: absolute;
+    bottom: 14px;
+    left: 14px;
+    display: flex;
+    gap: 14px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.5px;
+    color: rgba(230, 240, 250, 0.85);
+    background: rgba(4, 8, 13, 0.72);
+    backdrop-filter: blur(6px);
+    padding: 7px 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    pointer-events: none;
+}
+
+.radar-legend .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+.radar-legend .green { background: #3ce6a2; }
+.radar-legend .yellow { background: #ffd166; }
+.radar-legend .red { background: #ff5a5a; }
+.radar-legend .purple { background: #a78bfa; }
+
+/* ============================================================
+   RADAR CONTROLS (sidebar)
+   ============================================================ */
+
+.radar-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+}
+
+.radar-controls .control {
+    margin-bottom: 18px;
+}
+
+.radar-controls .control:last-child {
+    margin-bottom: 0;
+}
+
+.radar-controls .side-block h3 {
+    margin-bottom: 18px;
+}
+
+.outbreak-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.outbreak-btn {
+    text-align: left;
+    padding: 10px 12px;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink);
+    transition: all 0.15s;
+}
+
+.outbreak-btn:hover {
+    border-color: var(--accent);
+    background: var(--paper);
+}
+
+.outbreak-btn.active {
+    border-color: var(--accent);
+    background: var(--paper);
+    box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.outbreak-btn small {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 3px;
+    letter-spacing: 0.5px;
+}
+
+/* ============================================================
+   ARCHIVE GRID
+   ============================================================ */
+
+.archive-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.archive-card {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.2s, transform 0.25s ease;
+    contain: layout style paint;
+}
+
+.archive-card:hover {
+    border-color: var(--line-dark);
+    transform: translateY(-2px);
+}
+
+.archive-ef {
+    font-family: var(--serif);
+    font-size: 26px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    line-height: 1;
+}
+
+.archive-ef.ef-3 { color: var(--ef3); }
+.archive-ef.ef-4 { color: var(--ef4); }
+.archive-ef.ef-5 { color: var(--ef5); }
+
+.archive-card h4 {
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--ink);
+}
+
+.archive-card p {
+    font-size: 12px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+}
+
+.archive-meta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 900px) {
+    .radar-layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .radar-canvas-wrap {
+        aspect-ratio: 4 / 5;
+        max-height: none;
+    }
+
+    .radar-controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+    }
+}
+
+@media (max-width: 600px) {
+    .page-hero {
+        padding: 36px 0 24px;
+    }
+
+    .page-hero h1 {
+        font-size: 34px;
+    }
+
+    .radar-controls {
+        grid-template-columns: 1fr;
+    }
+
+    .radar-canvas-wrap {
+        aspect-ratio: 1 / 1;
+    }
+
+    .radar-legend {
+        font-size: 9px;
+        gap: 10px;
+        padding: 6px 10px;
+    }
+
+    .archive-grid {
+        grid-template-columns: 1fr;
+    }
+}

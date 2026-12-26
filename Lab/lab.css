@@ -1,0 +1,340 @@
+/* ============================================================
+   STORM LAB PAGE
+   ============================================================ */
+
+.page-hero {
+    padding: 64px 0 32px;
+}
+
+.page-hero h1 {
+    font-family: var(--serif);
+    font-size: clamp(38px, 6vw, 64px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -1.5px;
+    margin: 12px 0 18px;
+    color: var(--ink);
+}
+
+.page-hero h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+}
+
+.page-hero .lede {
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--ink-soft);
+    max-width: 640px;
+}
+
+nav a.current {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+nav a.current::after {
+    transform: scaleX(1);
+    transform-origin: left;
+}
+
+/* ============================================================
+   LAB GRID
+   ============================================================ */
+
+.lab-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+}
+
+.lab-panel {
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.lab-panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+}
+
+.lab-panel-head h3 {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.lab-ef-pill {
+    padding: 3px 10px;
+    border-radius: 3px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--paper);
+    background: var(--ef2);
+    transition: background 0.3s ease;
+}
+
+.lab-ef-pill.ef-a { background: var(--accent); }
+.lab-ef-pill.ef-b { background: var(--ef4); }
+
+/* ============================================================
+   LIVE CANVAS
+   ============================================================ */
+
+.lab-canvas-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    min-height: 260px;
+    background: #0a0f16;
+    border: 1px solid var(--line-dark);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.lab-canvas-wrap canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #0f1a26;
+}
+
+/* ============================================================
+   CONTROLS
+   ============================================================ */
+
+.lab-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.lab-controls label {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 6px;
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin: 0;
+}
+
+.lc-label {
+    font-weight: 500;
+}
+
+.lc-value {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink);
+    text-align: right;
+}
+
+.lab-controls input[type=range] {
+    grid-column: 1 / -1;
+    width: 100%;
+    accent-color: var(--accent);
+    cursor: pointer;
+    height: 2px;
+}
+
+/* ============================================================
+   READOUT
+   ============================================================ */
+
+.lab-readout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+}
+
+.lab-readout div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.lab-readout span {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.lab-readout strong {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+/* ============================================================
+   COMPARISON BARS
+   ============================================================ */
+
+.lab-compare {
+    grid-column: 1 / -1;
+    background: var(--paper-2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.lab-compare-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.lab-compare-head h3 {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0;
+}
+
+.compare-legend {
+    display: flex;
+    gap: 16px;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--muted);
+}
+
+.compare-legend .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+.compare-legend .dot.a { background: var(--accent); }
+.compare-legend .dot.b { background: var(--ef4); }
+
+.compare-bar-row {
+    display: grid;
+    grid-template-columns: 140px 1fr 1fr;
+    gap: 16px;
+    align-items: center;
+}
+
+.compare-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.compare-bar {
+    position: relative;
+    height: 22px;
+    background: var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.compare-fill {
+    height: 100%;
+    width: 0;
+    transition: width 0.25s ease;
+}
+
+.fill-a { background: var(--accent); }
+.fill-b { background: var(--ef4); }
+
+.compare-bar-val {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--paper);
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
+
+.compare-note {
+    font-size: 11px;
+    line-height: 1.6;
+    color: var(--muted);
+    font-style: italic;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 900px) {
+    .lab-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .lab-compare {
+        grid-column: 1;
+    }
+
+    .compare-bar-row {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .compare-bar-row .compare-label {
+        margin-top: 8px;
+    }
+}
+
+@media (max-width: 600px) {
+    .page-hero {
+        padding: 36px 0 24px;
+    }
+
+    .page-hero h1 {
+        font-size: 34px;
+    }
+
+    .lab-panel {
+        padding: 16px;
+    }
+
+    .lab-canvas-wrap {
+        aspect-ratio: 1 / 1;
+    }
+
+    .lab-compare {
+        padding: 16px;
+    }
+}

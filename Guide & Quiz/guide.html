@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="OUTRAGE Field Guide — Tornado anatomy, EF quiz, and safety checklist.">
+    <meta name="color-scheme" content="light dark">
+    <title>Field Guide — OUTRAGE</title>
+
+    <script>
+        (function () {
+            const saved = localStorage.getItem('outrage-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <a href="../index.html" class="logo" aria-label="OUTRAGE home">OUTRAGE</a>
+
+        <nav id="mainNav" aria-label="Main navigation">
+            <a href="../index.html#simulator">Simulator</a>
+            <a href="../Radar/radar.html">Live Radar</a>
+            <a href="../Lab/lab.html">Storm Lab</a>
+            <a href="guide.html" class="current">Field Guide</a>
+            <a href="../index.html#about">About</a>
+        </nav>
+
+        <div class="header-actions">
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2V4M12 20V22M4 12H2M22 12H20M5.6 5.6L4.2 4.2M19.8 19.8L18.4 18.4M5.6 18.4L4.2 19.8M19.8 4.2L18.4 5.6"/>
+                </svg>
+                <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3A7 7 0 0 0 21 12.8Z"/>
+                </svg>
+            </button>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="scroll-progress" id="scrollProgress"></div>
+</header>
+
+<main id="main">
+
+    <section class="page-hero">
+        <div class="section-number">FIELD GUIDE — 10</div>
+        <h1>Field <em>Guide</em></h1>
+        <p class="lede">Anatomy diagram, EF Scale quiz, and interactive safety checklist. Built for quick reference during storm spotting and study.</p>
+    </section>
+
+    <!-- ============================================================
+         A — ANATOMY
+         ============================================================ -->
+    <section class="section">
+        <div class="section-head">
+            <div class="section-number">A</div>
+            <div>
+                <h2>Anatomy of a <em>Supercell</em></h2>
+                <p class="section-desc">Click each numbered hotspot to read its role in tornado formation.</p>
+            </div>
+        </div>
+
+        <div class="anatomy-layout">
+            <div class="anatomy-diagram">
+                <svg viewBox="0 0 400 300" class="anatomy-svg" role="img" aria-label="Diagram anatomi supercell tornado">
+                    <!-- Cloud base -->
+                    <ellipse cx="200" cy="60" rx="160" ry="45" fill="rgba(100,120,140,0.25)"/>
+                    <!-- Mesocyclone -->
+                    <circle cx="150" cy="110" r="45" fill="none" stroke="rgba(255,209,102,0.5)" stroke-width="1.5" stroke-dasharray="4 4"/>
+                    <!-- Wall cloud -->
+                    <ellipse cx="170" cy="135" rx="55" ry="20" fill="rgba(80,90,100,0.45)"/>
+                    <!-- Funnel -->
+                    <path d="M 170 150 Q 150 210 165 270 Q 180 210 170 150 Z" fill="rgba(180,175,160,0.55)"/>
+                    <!-- Inflow band -->
+                    <path d="M 40 220 Q 120 200 160 260" fill="none" stroke="rgba(67,217,238,0.45)" stroke-width="2"/>
+                    <!-- Ground -->
+                    <rect x="0" y="270" width="400" height="30" fill="rgba(40,50,40,0.5)"/>
+
+                    <!-- Hotspots -->
+                    <g class="hotspot" data-part="meso" tabindex="0" role="button" aria-label="Mesocyclone">
+                        <circle cx="150" cy="110" r="14" fill="rgba(255,209,102,0.3)" stroke="#ffd166"/>
+                        <text x="150" y="114" text-anchor="middle" fill="#ffd166" font-size="10" font-family="JetBrains Mono, monospace">1</text>
+                    </g>
+                    <g class="hotspot" data-part="wall" tabindex="0" role="button" aria-label="Wall cloud">
+                        <circle cx="170" cy="135" r="14" fill="rgba(255,159,67,0.3)" stroke="#ff9f43"/>
+                        <text x="170" y="139" text-anchor="middle" fill="#ff9f43" font-size="10" font-family="JetBrains Mono, monospace">2</text>
+                    </g>
+                    <g class="hotspot" data-part="funnel" tabindex="0" role="button" aria-label="Condensation funnel">
+                        <circle cx="166" cy="210" r="14" fill="rgba(200,200,190,0.3)" stroke="#c8c8be"/>
+                        <text x="166" y="214" text-anchor="middle" fill="#c8c8be" font-size="10" font-family="JetBrains Mono, monospace">3</text>
+                    </g>
+                    <g class="hotspot" data-part="inflow" tabindex="0" role="button" aria-label="Inflow band">
+                        <circle cx="100" cy="225" r="14" fill="rgba(67,217,238,0.3)" stroke="#43d9ee"/>
+                        <text x="100" y="229" text-anchor="middle" fill="#43d9ee" font-size="10" font-family="JetBrains Mono, monospace">4</text>
+                    </g>
+                </svg>
+            </div>
+
+            <div class="anatomy-info" id="anatomyInfo">
+                <h3 id="anatomyTitle">Click a numbered hotspot</h3>
+                <p id="anatomyDesc">Select one of the numbered points on the diagram to see its description.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================
+         B — QUIZ
+         ============================================================ -->
+    <section class="section">
+        <div class="section-head">
+            <div class="section-number">B</div>
+            <div>
+                <h2>EF Scale <em>Quiz</em></h2>
+                <p class="section-desc">Test your knowledge of tornado intensity ratings and wind thresholds.</p>
+            </div>
+        </div>
+
+        <div class="quiz-wrap" id="quizWrap"></div>
+    </section>
+
+    <!-- ============================================================
+         C — SAFETY CHECKLIST
+         ============================================================ -->
+    <section class="section">
+        <div class="section-head">
+            <div class="section-number">C</div>
+            <div>
+                <h2>Safety <em>Checklist</em></h2>
+                <p class="section-desc">Tick each item to prepare for severe weather season.</p>
+            </div>
+        </div>
+
+        <div class="checklist" id="checklist"></div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="footer-bottom">
+        <span>© 2026 OUTRAGE</span>
+        <span>Field Guide</span>
+        <a href="../index.html" class="back-to-top">Back to top ↑</a>
+    </div>
+</footer>
+
+<script src="guide.js"></script>
+</body>
+</html>

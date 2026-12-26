@@ -158,24 +158,31 @@ window.addEventListener("scroll", () => {
 }, { passive: true });
 
 /* ============================================================
-   SCROLL SPY
+   SCROLL SPY (safe untuk multi-page)
    ============================================================ */
 
 const navLinks = document.querySelectorAll("nav a[data-nav]");
-const sections = Array.from(navLinks).map(link => {
-    const id = link.getAttribute("href").slice(1);
-    return document.getElementById(id);
-}).filter(Boolean);
 
 function updateActiveNav() {
     const scrollPos = window.scrollY + 120;
     let currentSection = null;
-    for (const section of sections) {
-        if (section.offsetTop <= scrollPos) currentSection = section.id;
-    }
+
     navLinks.forEach(link => {
-        const id = link.getAttribute("href").slice(1);
-        link.classList.toggle("active", id === currentSection);
+        const href = link.getAttribute("href") || "";
+        if (!href.startsWith("#")) {
+            link.classList.remove("active");
+            return;
+        }
+        const section = document.getElementById(href.slice(1));
+        if (section && section.offsetTop <= scrollPos) {
+            currentSection = href.slice(1);
+        }
+    });
+
+    navLinks.forEach(link => {
+        const href = link.getAttribute("href") || "";
+        if (!href.startsWith("#")) return;
+        link.classList.toggle("active", href.slice(1) === currentSection);
     });
 }
 

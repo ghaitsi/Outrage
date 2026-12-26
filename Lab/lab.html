@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="OUTRAGE Storm Lab — Compare two tornado scenarios side by side with live simulation.">
+    <meta name="color-scheme" content="light dark">
+    <title>Storm Lab — OUTRAGE</title>
+
+    <script>
+        (function () {
+            const saved = localStorage.getItem('outrage-theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="lab.css">
+</head>
+<body>
+
+<header>
+    <div class="header-inner">
+        <a href="../index.html" class="logo" aria-label="OUTRAGE home">OUTRAGE</a>
+
+        <nav id="mainNav" aria-label="Main navigation">
+            <a href="../index.html#simulator">Simulator</a>
+            <a href="../Radar/radar.html">Live Radar</a>
+            <a href="lab.html" class="current">Storm Lab</a>
+            <a href="../Guide/guide.html">Field Guide</a>
+            <a href="../index.html#about">About</a>
+        </nav>
+
+        <div class="header-actions">
+            <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+                <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="12" cy="12" r="4"/>
+                    <path d="M12 2V4M12 20V22M4 12H2M22 12H20M5.6 5.6L4.2 4.2M19.8 19.8L18.4 18.4M5.6 18.4L4.2 19.8M19.8 4.2L18.4 5.6"/>
+                </svg>
+                <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 12.8A9 9 0 1 1 11.2 3A7 7 0 0 0 21 12.8Z"/>
+                </svg>
+            </button>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="scroll-progress" id="scrollProgress"></div>
+</header>
+
+<main id="main">
+
+    <section class="page-hero">
+        <div class="section-number">STORM LAB — 09</div>
+        <h1>Compare <em>Scenarios</em></h1>
+        <p class="lede">Run two tornado scenarios side by side with independent wind, radius, and intensity. Watch both vortices evolve live and compare EF ratings and pressure readings in real time.</p>
+    </section>
+
+    <section class="section">
+        <div class="lab-grid">
+
+            <!-- SCENARIO A -->
+            <div class="lab-panel">
+                <div class="lab-panel-head">
+                    <h3>Scenario A</h3>
+                    <span class="lab-ef-pill ef-a" id="efPillA">EF2</span>
+                </div>
+
+                <div class="lab-canvas-wrap">
+                    <canvas id="canvasA"></canvas>
+                </div>
+
+                <div class="lab-controls">
+                    <label>
+                        <span class="lc-label">Wind Speed</span>
+                        <span class="lc-value" id="windAVal">180 km/h</span>
+                        <input type="range" id="windA" min="50" max="500" value="180">
+                    </label>
+                    <label>
+                        <span class="lc-label">Vortex Radius</span>
+                        <span class="lc-value" id="radiusAVal">120 m</span>
+                        <input type="range" id="radiusA" min="40" max="300" value="120">
+                    </label>
+                    <label>
+                        <span class="lc-label">Intensity</span>
+                        <span class="lc-value" id="intensityAVal">70%</span>
+                        <input type="range" id="intensityA" min="10" max="100" value="70">
+                    </label>
+                </div>
+
+                <div class="lab-readout">
+                    <div>
+                        <span>EF Rating</span>
+                        <strong id="efA">EF2</strong>
+                    </div>
+                    <div>
+                        <span>Pressure</span>
+                        <strong id="pressureA">920 hPa</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SCENARIO B -->
+            <div class="lab-panel">
+                <div class="lab-panel-head">
+                    <h3>Scenario B</h3>
+                    <span class="lab-ef-pill ef-b" id="efPillB">EF4</span>
+                </div>
+
+                <div class="lab-canvas-wrap">
+                    <canvas id="canvasB"></canvas>
+                </div>
+
+                <div class="lab-controls">
+                    <label>
+                        <span class="lc-label">Wind Speed</span>
+                        <span class="lc-value" id="windBVal">300 km/h</span>
+                        <input type="range" id="windB" min="50" max="500" value="300">
+                    </label>
+                    <label>
+                        <span class="lc-label">Vortex Radius</span>
+                        <span class="lc-value" id="radiusBVal">200 m</span>
+                        <input type="range" id="radiusB" min="40" max="300" value="200">
+                    </label>
+                    <label>
+                        <span class="lc-label">Intensity</span>
+                        <span class="lc-value" id="intensityBVal">90%</span>
+                        <input type="range" id="intensityB" min="10" max="100" value="90">
+                    </label>
+                </div>
+
+                <div class="lab-readout">
+                    <div>
+                        <span>EF Rating</span>
+                        <strong id="efB">EF4</strong>
+                    </div>
+                    <div>
+                        <span>Pressure</span>
+                        <strong id="pressureB">950 hPa</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- COMPARISON -->
+            <div class="lab-compare">
+                <div class="lab-compare-head">
+                    <h3>Side-by-Side Comparison</h3>
+                    <div class="compare-legend">
+                        <span><i class="dot a"></i> Scenario A</span>
+                        <span><i class="dot b"></i> Scenario B</span>
+                    </div>
+                </div>
+
+                <div class="compare-bar-row">
+                    <span class="compare-label">Wind Speed</span>
+                    <div class="compare-bar">
+                        <div class="compare-fill fill-a" id="barWindA"></div>
+                        <span class="compare-bar-val" id="barWindAVal">180</span>
+                    </div>
+                    <div class="compare-bar">
+                        <div class="compare-fill fill-b" id="barWindB"></div>
+                        <span class="compare-bar-val" id="barWindBVal">300</span>
+                    </div>
+                </div>
+
+                <div class="compare-bar-row">
+                    <span class="compare-label">Vortex Radius</span>
+                    <div class="compare-bar">
+                        <div class="compare-fill fill-a" id="barRadiusA"></div>
+                        <span class="compare-bar-val" id="barRadiusAVal">120</span>
+                    </div>
+                    <div class="compare-bar">
+                        <div class="compare-fill fill-b" id="barRadiusB"></div>
+                        <span class="compare-bar-val" id="barRadiusBVal">200</span>
+                    </div>
+                </div>
+
+                <div class="compare-bar-row">
+                    <span class="compare-label">Intensity</span>
+                    <div class="compare-bar">
+                        <div class="compare-fill fill-a" id="barIntensityA"></div>
+                        <span class="compare-bar-val" id="barIntensityAVal">70%</span>
+                    </div>
+                    <div class="compare-bar">
+                        <div class="compare-fill fill-b" id="barIntensityB"></div>
+                        <span class="compare-bar-val" id="barIntensityBVal">90%</span>
+                    </div>
+                </div>
+
+                <div class="compare-bar-row">
+                    <span class="compare-label">Est. Pressure</span>
+                    <div class="compare-bar">
+                        <div class="compare-fill fill-a" id="barPressureA"></div>
+                        <span class="compare-bar-val" id="barPressureAVal">920</span>
+                    </div>
+                    <div class="compare-bar">
+                        <div class="compare-fill fill-b" id="barPressureB"></div>
+                        <span class="compare-bar-val" id="barPressureBVal">950</span>
+                    </div>
+                </div>
+
+                <p class="compare-note">
+                    Bars are normalized against the maximum slider value. Higher wind speed lowers central pressure and raises the EF category.
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <div class="footer-bottom">
+        <span>© 2026 OUTRAGE</span>
+        <span>Storm Lab</span>
+        <a href="../index.html" class="back-to-top">Back to top ↑</a>
+    </div>
+</footer>
+
+<script src="lab.js"></script>
+</body>
+</html>
